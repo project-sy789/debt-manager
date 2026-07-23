@@ -656,11 +656,55 @@ function toast(msg,type='success'){const c=document.getElementById('toastContain
 // ── Keyboard ────────────────────────────────────
 document.addEventListener('keydown',e=>{if(e.key==='Escape')hideModal();if((e.ctrlKey||e.metaKey)&&e.key==='k'){e.preventDefault();document.getElementById('extraPayment')?.focus()}});
 
-// ── Service Worker ──────────────────────────────
+// ── Service Worker (stale-while-revalidate + auto-update) ──
 if('serviceWorker' in navigator){
-  const swCode=`const CACHE='debt-manager-v2';self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['./','./index.html'])).then(()=>self.skipWaiting()))});self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});self.addEventListener('fetch',e=>{e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).then(resp=>{const clone=resp.clone();caches.open(CACHE).then(c=>c.put(e.request,clone));return resp})).catch(()=>caches.match('./index.html')))});`;
+  const CACHE='debt-manager-v3';
+  
+  // Check for updates periodically
+  let updateReady=false;
+  
+  // Show update banner
+  function showUpdateBanner(){
+    if(document.getElementById('updateBanner'))return;
+    const b=document.createElement('div');
+    b.id='updateBanner';
+    b.className='install-banner glass';
+    b.style.bottom='150px';
+    b.innerHTML=`<div class="icon">🔄</div><div class="text"><strong>มีเวอร์ชันใหม่!</strong><small>แตะเพื่ออัปเดต</small></div><button onclick="location.reload()">อัปเดตเลย</button><button class="close" onclick="this.parentElement.remove()">✕</button>`;
+    document.body.appendChild(b);
+  }
+  
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!updateReady){updateReady=true;location.reload()}});
+  
+  const swCode=`
+const CACHE='${CACHE}';
+self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['./','./index.html'])).then(()=>self.skipWaiting()))});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
+self.addEventListener('fetch',e=>{
+  // For navigation (page loads): network-first, fallback to cache
+  if(e.request.mode==='navigate'){
+    e.respondWith(fetch(e.request).then(resp=>{const clone=resp.clone();caches.open(CACHE).then(c=>c.put(e.request,clone));return resp}).catch(()=>caches.match(e.request).then(r=>r||caches.match('./index.html'))));
+  }else{
+    // For other assets: stale-while-revalidate
+    e.respondWith(caches.match(e.request).then(cached=>{
+      const fetchPromise=fetch(e.request).then(resp=>{const clone=resp.clone();caches.open(CACHE).then(c=>c.put(e.request,clone));return resp}).catch(()=>cached);
+      return cached||fetchPromise;
+    }));
+  }
+});
+self.addEventListener('message',e=>{if(e.data==='skipWaiting')self.skipWaiting()});
+`;
   const blob=new Blob([swCode],{type:'application/javascript'});
-  navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(()=>{});
+  navigator.serviceWorker.register(URL.createObjectURL(blob)).then(reg=>{
+    reg.addEventListener('updatefound',()=>{
+      const newWorker=reg.installing;
+      newWorker.addEventListener('statechange',()=>{
+        if(newWorker.state==='installed'&&navigator.serviceWorker.controller){
+          showUpdateBanner();
+        }
+      });
+    });
+  }).catch(()=>{});
 }
 
 // ── Start ───────────────────────────────────────
