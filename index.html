@@ -333,8 +333,11 @@ nav.tabs button:hover:not(.active){color:var(--text);background:rgba(255,255,255
     </div>
     <div class="form-row" id="autoCalcRow" style="display:none">
       <div class="form-group" style="grid-column:1/-1">
-        <button type="button" class="btn btn-secondary" onclick="autoCalcPayment()" style="width:100%;font-size:0.85rem;padding:10px">🧮 คำนวณค่างวดอัตโนมัติ</button>
-        <small style="color:var(--muted);font-size:0.7rem">คำนวณ PMT จากยอดหนี้ + ดอกเบี้ย + จำนวนงวด</small>
+        <div style="display:flex;gap:8px">
+          <button type="button" class="btn btn-secondary" onclick="autoCalcPayment()" style="flex:1;font-size:0.8rem;padding:10px">🧮 คำนวณค่างวด</button>
+          <button type="button" class="btn btn-secondary" onclick="autoCalcRate()" style="flex:1;font-size:0.8rem;padding:10px">🔍 หาดอกเบี้ย</button>
+        </div>
+        <small style="color:var(--muted);font-size:0.7rem">คำนวณค่างวดจากดอกเบี้ย / หาดอกเบี้ยจากค่างวด</small>
       </div>
     </div>
     <div class="form-group">
@@ -525,20 +528,43 @@ function autoCalcPayment(){
   const installments=parseInt(document.getElementById('debtInstallments').value)||0;
   const period=document.getElementById('debtRatePeriod').value;
   if(!bal||!rate||!installments)return;
-  // Convert to monthly rate
   let mr=rate/100/12;
   if(period==='monthly')mr=rate/100;
   else if(period==='daily')mr=rate/100*30;
-  // PMT formula for effective rate (reducing balance)
   if(mr>0){
     const pmt=bal*mr*Math.pow(1+mr,installments)/(Math.pow(1+mr,installments)-1);
     document.getElementById('debtMinPayment').value=Math.round(pmt);
-    toast('ค่างวดคำนวณได้ '+fmt(Math.round(pmt))+'/เดือน','success');
+    toast('ค่างวด '+fmt(Math.round(pmt))+'/เดือน','success');
   }else{
-    // 0% interest = flat
     document.getElementById('debtMinPayment').value=Math.round(bal/installments);
     toast('ค่างวด (0%) '+fmt(Math.round(bal/installments))+'/เดือน','success');
   }
+}
+
+// ── Reverse-calculate interest rate (IRR) ────────
+function autoCalcRate(){
+  const bal=parseFloat(document.getElementById('debtBalance').value)||0;
+  const pmt=parseFloat(document.getElementById('debtMinPayment').value)||0;
+  const installments=parseInt(document.getElementById('debtInstallments').value)||0;
+  if(!bal||!pmt||!installments||pmt*installments<=bal){toast('ข้อมูลไม่ถูกต้อง: ค่างวด×งวดต้อง > ยอดหนี้','error');return}
+  // Newton's method to solve for monthly rate
+  let r=0.01; // initial guess 1% monthly
+  for(let i=0;i<50;i++){
+    const a=Math.pow(1+r,installments);
+    const f=pmt-bal*r*a/(a-1);
+    const df=-bal*(a/(a-1)-r*installments*a/Math.pow(a-1,2));
+    if(Math.abs(df)<1e-12)break;
+    const dr=f/df;
+    r-=dr;
+    if(Math.abs(dr)<1e-8)break;
+  }
+  if(r<=0||r>0.5){toast('คำนวณไม่สำเร็จ — ตรวจสอบตัวเลขอีกครั้ง','error');return}
+  // Convert to annual rate
+  const annualRate=(Math.pow(1+r,12)-1)*100;
+  document.getElementById('debtRate').value=annualRate.toFixed(2);
+  document.getElementById('debtRatePeriod').value='annual';
+  document.getElementById('rateSuggestion').textContent='(คำนวณจากค่างวด '+fmt(pmt)+' × '+installments+' งวด)';
+  toast('ดอกเบี้ยคำนวณได้ '+annualRate.toFixed(2)+'% ต่อปี (effective)','success');
 }
 
 // ── Simulation Engine ───────────────────────────
