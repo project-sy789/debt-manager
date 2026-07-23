@@ -674,6 +674,75 @@ function renderStrategy(){
     return `<div class="priority-item"><div class="priority-rank ${cls}">${i+1}</div><div class="priority-info"><div class="pn">${typeIcon(d.type)} ${esc(d.name)}</div><div class="pd">${typeName(d.type)} · จ่ายขั้นต่ำ ${fmt(d.minPayment)}</div></div><div class="priority-extra">${extra}</div></div>`;
   }).join('');
 
+  // ── Smart Insights ──────────────────────────────
+  const insightsEl=document.getElementById('smartInsights');
+  if(!insightsEl){
+    const div=document.createElement('div');
+    div.id='smartInsights';
+    div.style.cssText='margin-top:16px';
+    document.getElementById('priorityList').insertAdjacentElement('afterend',div);
+  }
+  const si=document.getElementById('smartInsights');
+  
+  // Calculate monthly interest per debt
+  const insights=debts.map(d=>{
+    const effBal=d.balance+calcAccruedInterest(d);
+    const moInterest=effBal*monthlyRate(d);
+    const moRate=monthlyRate(d);
+    // Time to payoff (simple estimate)
+    let monthsToPayoff=-1;
+    if(d.installments&&d.minPayment){
+      monthsToPayoff=d.installments;
+    }else if(d.minPayment&&moRate>0){
+      monthsToPayoff=Math.ceil(Math.log(d.minPayment/(d.minPayment-effBal*moRate))/Math.log(1+moRate));
+    }
+    const annualRate=((Math.pow(1+moRate,12)-1)*100);
+    return {...d,effBal,moInterest,annualRate,monthsToPayoff};
+  }).sort((a,b)=>b.moInterest-a.moInterest); // Sort by most interest per month
+  
+  const totalMonthlyInterest=insights.reduce((s,d)=>s+d.moInterest,0);
+  const topBleeder=insights[0];
+  
+  // Danger flags
+  const warnings=[];
+  for(const d of insights){
+    if(d.annualRate>36)warnings.push(`⚠️ ${typeIcon(d.type)} ${d.name}: ดอกเบี้ย ${d.annualRate.toFixed(0)}% ต่อปี — สูงมาก!`);
+    if(d.type==='nano'&&d.rate>1)warnings.push(`🚨 ${d.name}: Nano Finance ${d.rate}%/วัน = ${d.annualRate.toFixed(0)}%/ปี — หนี้อันตราย!`);
+    if(d.moInterest>5000)warnings.push(`💸 ${d.name}: เสียดอก ${fmt(d.moInterest)}/เดือน — หนักสุดในพอร์ต`);
+  }
+  
+  si.innerHTML=`
+    <h3 style="font-size:0.9rem;color:var(--muted);margin-bottom:10px">🧠 ข้อมูลเชิงลึก</h3>
+    <div class="glass" style="padding:16px;margin-bottom:10px">
+      <div style="display:flex;justify-content:space-between;margin-bottom:8px">
+        <span style="color:var(--muted);font-size:0.8rem">💸 ดอกเบี้ยรวมต่อเดือน</span>
+        <span style="font-weight:700;color:var(--danger)">${fmt(totalMonthlyInterest)}</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:8px">
+        <span style="color:var(--muted);font-size:0.8rem">🔴 ตัวกินดอกมากสุด</span>
+        <span style="font-weight:600">${typeIcon(topBleeder.type)} ${topBleeder.name} — ${fmt(topBleeder.moInterest)}/เดือน</span>
+      </div>
+      ${topBleeder.annualRate>20?`<div style="display:flex;justify-content:space-between;margin-bottom:8px">
+        <span style="color:var(--muted);font-size:0.8rem">🎯 ควรเร่งปิด</span>
+        <span style="font-weight:600;color:var(--accent)">${typeIcon(topBleeder.type)} ${topBleeder.name}</span>
+      </div>`:''}
+      <div style="font-size:0.75rem;color:var(--muted);margin-top:8px;border-top:1px solid var(--border);padding-top:8px">
+        💡 ถ้าเพิ่มอีก ${fmt(1000)}/เดือน ไปที่ <strong>${topBleeder.name}</strong> — ประหยัดดอกเบี้ยได้ ~${fmt(topBleeder.moInterest*0.5)} ในปีแรก
+      </div>
+    </div>
+    ${warnings.length>0?`<div class="glass" style="padding:14px;margin-bottom:10px;border-color:rgba(239,68,68,0.3)">
+      ${warnings.map(w=>`<div style="font-size:0.8rem;margin-bottom:4px">${w}</div>`).join('')}
+    </div>`:''}
+    <div style="font-size:0.75rem;margin-bottom:6px">
+    ${insights.slice(0,5).map(d=>`
+      <div class="glass" style="padding:10px 14px;margin-bottom:4px;display:flex;justify-content:space-between;align-items:center">
+        <span>${typeIcon(d.type)} ${d.name}</span>
+        <span style="color:var(--muted);font-size:0.75rem">ดอก ${fmt(d.moInterest)}/เดือน · ${d.monthsToPayoff>0?d.monthsToPayoff+' เดือน':'—'}</span>
+      </div>
+    `).join('')}
+    </div>
+  `;
+
   // Comparison of all 3 methods
   const comparison=document.getElementById('comparisonSection');
   if(debts.length>=2){
