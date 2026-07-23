@@ -62,6 +62,10 @@ nav.tabs button:hover:not(.active){color:var(--text);background:rgba(255,255,255
 .debt-card .delete-btn{width:32px;height:32px;border:none;border-radius:50%;background:rgba(239,68,68,0.15);color:var(--danger);cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity 0.2s;flex-shrink:0}
 .debt-card:hover .delete-btn{opacity:1}
 .debt-card .delete-btn:hover{background:rgba(239,68,68,0.3)}
+.debt-card.accrued{border-color:rgba(239,68,68,0.25)}
+.debt-card .apply-btn{width:28px;height:28px;border:none;border-radius:50%;background:rgba(245,158,11,0.2);color:var(--accent);cursor:pointer;font-size:0.8rem;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity 0.2s;flex-shrink:0}
+.debt-card:hover .apply-btn{opacity:1}
+.debt-card .apply-btn:hover{background:rgba(245,158,11,0.4)}
 
 /* Strategy */
 .strategy-section{margin-bottom:20px}
@@ -402,15 +406,21 @@ function renderAll(){renderDashboard();if(currentTab==='strategy')renderStrategy
 
 // ── Dashboard ───────────────────────────────────
 function renderDashboard(){
+  const now=new Date();
   const totalBalance=debts.reduce((s,d)=>s+(d.balance||0),0);
+  const totalAccrued=debts.reduce((s,d)=>s+calcAccruedInterest(d),0);
+  const effectiveBalance=totalBalance+totalAccrued;
   const totalOriginal=debts.reduce((s,d)=>s+(d.original||d.balance||0),0);
   const totalMin=debts.reduce((s,d)=>s+(d.minPayment||0),0);
   const avgRate=debts.length?(debts.reduce((s,d)=>s+(d.rate||0),0)/debts.length):0;
-  const paid=Math.max(0,totalOriginal-totalBalance);
+  const paid=Math.max(0,totalOriginal-effectiveBalance);
   const progressPct=totalOriginal>0?Math.min(100,(paid/totalOriginal)*100):0;
 
   document.getElementById('summary').innerHTML=`
-    <div class="summary-card glass"><div class="val danger">${fmt(totalBalance)}</div><div class="lbl">หนี้คงเหลือทั้งหมด</div></div>
+    <div class="summary-card glass">
+      <div class="val danger">${fmt(effectiveBalance)}</div>
+      <div class="lbl">หนี้คงเหลือทั้งหมด${totalAccrued>0?' <span style="color:var(--danger)">(+'+fmt(totalAccrued)+')</span>':''}</div>
+    </div>
     <div class="summary-card glass"><div class="val warning">${fmt(totalMin)}</div><div class="lbl">ขั้นต่ำต่อเดือน</div></div>
     <div class="summary-card glass"><div class="val info">${pct(avgRate)}</div><div class="lbl">ดอกเบี้ยเฉลี่ย</div></div>
     <div class="summary-card glass"><div class="val success">${debts.length}</div><div class="lbl">รายการหนี้</div></div>`;
@@ -421,30 +431,89 @@ function renderDashboard(){
   document.getElementById('debtCount').textContent=debts.length+' รายการ';
   document.getElementById('progressSection').classList.toggle('hidden',debts.length===0);
 
+  // Apply All button
+  const applyRow=document.getElementById('applyAllRow');
+  if(totalAccrued>0){
+    if(!applyRow){
+      const row=document.createElement('div');
+      row.id='applyAllRow';
+      row.style.cssText='margin-bottom:12px;text-align:center';
+      row.innerHTML='<button class="btn btn-primary" onclick="applyAllInterest()" style="max-width:320px;font-size:0.85rem">📥 บันทึกดอกเบี้ยสะสมทั้งหมด ('+fmt(totalAccrued)+')</button>';
+      document.getElementById('progressSection').insertAdjacentElement('afterend',row);
+    }else{applyRow.querySelector('button').innerHTML='📥 บันทึกดอกเบี้ยสะสมทั้งหมด ('+fmt(totalAccrued)+')';applyRow.style.display=''}
+  }else{if(applyRow)applyRow.style.display='none'}
+
   if(debts.length===0){
     document.getElementById('debtList').innerHTML='';
     document.getElementById('emptyState').classList.remove('hidden');
   }else{
     document.getElementById('emptyState').classList.add('hidden');
     document.getElementById('debtList').innerHTML=debts.map(d=>{
-      const paid2=d.original?Math.max(0,d.original-d.balance):0;
+      const accrued=calcAccruedInterest(d);
+      const effectiveBal=d.balance+accrued;
+      const paid2=d.original?Math.max(0,d.original-effectiveBal):0;
       const progress2=d.original?Math.min(100,(paid2/d.original)*100):0;
       let extraInfo='';
-      if(d.type==='paylater'&&d.installments)extraInfo=` · ${d.installments} งวด`+(d.lateFee?` · ค่าปรับ ${fmt(d.lateFee)}`:'');
+      if(d.type==='paylater'&&d.installments)extraInfo=' · '+d.installments+' งวด'+(d.lateFee?' · ค่าปรับ '+fmt(d.lateFee):'');
       else if(d.type==='nano')extraInfo=' · ดอก'+(d.ratePeriod==='daily'?'รายวัน':d.ratePeriod==='monthly'?'รายเดือน':'รายปี');
-      return `<div class="debt-card glass" onclick="editDebt(${d.id})">
-        <div class="debt-icon">${typeIcon(d.type)}</div>
-        <div class="debt-info"><div class="name">${esc(d.name)}</div><div class="meta">${typeName(d.type)} · ${pct(d.rate)} · ขั้นต่ำ ${fmt(d.minPayment)}${extraInfo}</div>
-        ${d.original?`<div style="margin-top:4px"><div class="progress-bar" style="height:6px"><div class="progress-fill" style="width:${progress2}%"></div></div></div>`:''}</div>
-        <div class="debt-amount"><div class="balance">${fmt(d.balance)}</div><div class="rate">${d.dueDay?`ครบ ${d.dueDay}`:''}</div></div>
-        <button class="delete-btn" onclick="event.stopPropagation();confirmDelete(${d.id},'${esc(d.name)}')">🗑️</button></div>`;
+      const daysSinceUpdate=d.updatedAt?Math.floor((now-new Date(d.updatedAt))/(1000*60*60*24)):0;
+      const accruedTag=accrued>0?' accrued':'';
+      const accruedBadge=accrued>0?'+'+fmt(accrued)+' ('+daysSinceUpdate+' ว)':'';
+      const dueDateStr=d.dueDay?'ครบ '+d.dueDay:'';
+      const applyBtn=accrued>0?'<button class="apply-btn" onclick="event.stopPropagation();applyInterest('+d.id+')" title="บันทึกดอกเบี้ยสะสม">📥</button>':'';
+      return '<div class="debt-card glass'+accruedTag+'" onclick="editDebt('+d.id+')">'+
+        '<div class="debt-icon">'+typeIcon(d.type)+'</div>'+
+        '<div class="debt-info"><div class="name">'+esc(d.name)+'</div><div class="meta">'+typeName(d.type)+' · '+pct(d.rate)+' · ขั้นต่ำ '+fmt(d.minPayment)+extraInfo+'</div>'+
+        (d.original?'<div style="margin-top:4px"><div class="progress-bar" style="height:6px"><div class="progress-fill" style="width:'+progress2+'%"></div></div></div>':'')+'</div>'+
+        '<div class="debt-amount">'+
+          '<div class="balance">'+fmt(effectiveBal)+'</div>'+
+          (accrued>0?'<div class="rate" style="color:var(--danger)">'+accruedBadge+'</div>':'<div class="rate">'+dueDateStr+'</div>')+
+        '</div>'+
+        applyBtn+
+        '<button class="delete-btn" onclick="event.stopPropagation();confirmDelete('+d.id+',\''+esc(d.name)+'\')">🗑️</button></div>';
     }).join('');
   }
 }
 function esc(s){return(String(s||'').replace(/&/g,'&amp;').replace(/</g,'<').replace(/>/g,'>').replace(/"/g,'&quot;').replace(/'/g,'&#39;'))}
 
+// ── Interest auto-apply ─────────────────────────
+async function applyInterest(id){
+  const d=debts.find(x=>x.id===id);
+  if(!d)return;
+  const accrued=calcAccruedInterest(d);
+  if(accrued<=0){toast('ไม่มีดอกเบี้ยค้าง','error');return}
+  await updateDebt(id,{...d,balance:d.balance+accrued,updatedAt:new Date().toISOString()});
+  debts=await getDebts();renderAll();
+  toast('บันทึกดอกเบี้ยสะสม '+fmt(accrued)+' แล้ว','success');
+}
+async function applyAllInterest(){
+  let total=0;
+  for(const d of debts){
+    const accrued=calcAccruedInterest(d);
+    if(accrued>0){
+      await updateDebt(d.id,{...d,balance:d.balance+accrued,updatedAt:new Date().toISOString()});
+      total+=accrued;
+    }
+  }
+  debts=await getDebts();renderAll();
+  toast(total>0?'บันทึกดอกเบี้ยทั้งหมด '+fmt(total)+' แล้ว':'ไม่มีดอกเบี้ยค้าง','success');
+}
+
 // ── Simulation Engine ───────────────────────────
 function monthlyRate(debt){const r=debt.rate||0;const p=debt.ratePeriod||'annual';if(p==='annual')return r/100/12;if(p==='monthly')return r/100;if(p==='daily')return r/100*30;return r/100/12}
+function dailyRate(debt){const r=debt.rate||0;const p=debt.ratePeriod||'annual';if(p==='annual')return r/100/365;if(p==='monthly')return r/100/30;if(p==='daily')return r/100;return r/100/365}
+// คำนวณดอกเบี้ยสะสมตั้งแต่ lastUpdated
+function calcAccruedInterest(debt){
+  if(!debt.rate||!debt.balance)return 0;
+  const updatedAt=debt.updatedAt?new Date(debt.updatedAt):new Date();
+  const now=new Date();
+  const days=(now-updatedAt)/(1000*60*60*24);
+  if(days<=1)return 0;
+  // Compound daily
+  const dr=dailyRate(debt);let b=debt.balance;
+  for(let i=0;i<Math.min(days,365);i++)b+=b*dr;
+  return b-debt.balance;
+}
 function simulate(method, extraPayment=0){
   const dlist=debts.map(d=>({name:d.name,type:d.type,balance:d.balance,rate:d.rate,ratePeriod:d.ratePeriod||'annual',minPayment:d.minPayment||0,installments:d.installments||0,lateFee:d.lateFee||0}));
   const totalMin=dlist.reduce((s,d)=>s+d.minPayment,0);
