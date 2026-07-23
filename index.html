@@ -387,6 +387,15 @@ let debts=[],editingId=null,currentTab='dashboard',currentMethod='avalanche',cur
 // ── Init ────────────────────────────────────────
 async function init(){
   debts=await getDebts();
+  // Auto-calc missing interest rates for installment debts
+  let autoFixed=0;
+  for(const d of debts){
+    if(!d.rate&&d.installments&&d.minPayment&&d.balance&&d.type!=='credit'){
+      const irr=calcIRR(d.balance+calcAccruedInterest(d),d.minPayment,d.installments,d.lastPayment);
+      if(irr){d.rate=parseFloat(irr.toFixed(2));d.ratePeriod='annual';d.autoCalcRate=true;await updateDebt(d.id,d);autoFixed++;}
+    }
+  }
+  if(autoFixed>0)debts=await getDebts(); // refresh after updates
   renderAll();
   setupTabs();
   setupMethodButtons();
@@ -483,7 +492,8 @@ function renderDashboard(){
       const paid2=d.original?Math.max(0,d.original-effectiveBal):0;
       const progress2=d.original?Math.min(100,(paid2/d.original)*100):0;
       let extraInfo='';
-      if(d.installments)extraInfo=' · '+d.installments+' งวด';
+      if(d.autoCalcRate)extraInfo=' · ✨ดอกคำนวณ';
+      if(d.installments)extraInfo+=' · '+d.installments+' งวด';
       if(d.lastPayment&&d.lastPayment!==d.minPayment)extraInfo+=' · งวดสุดท้าย '+fmt(d.lastPayment);
       if(d.lateFee)extraInfo+=' · ค่าปรับ '+fmt(d.lateFee);
       if(d.type==='nano')extraInfo+=' · ดอก'+(d.ratePeriod==='daily'?'รายวัน':d.ratePeriod==='monthly'?'รายเดือน':'รายปี');
@@ -530,6 +540,25 @@ async function applyAllInterest(){
   }
   debts=await getDebts();renderAll();
   toast(total>0?'บันทึกดอกเบี้ยทั้งหมด '+fmt(total)+' แล้ว':'ไม่มีดอกเบี้ยค้าง','success');
+}
+
+// ── IRR calculation (shared) ───────────────────
+function calcIRR(bal, pmt, n, lastPmt){
+  if(!bal||!pmt||!n)return null;
+  const lp=lastPmt||pmt;
+  const total=pmt*(n-1)+lp;
+  if(total<=bal)return null;
+  let r=0.01;
+  for(let i=0;i<80;i++){
+    const v=1/(1+r),vp=Math.pow(v,n-1),vl=Math.pow(v,n);
+    const pv=pmt*(1-vp)/r+lp*vl;
+    const f=pv-bal;
+    const dpv=pmt*((n-1)*vp/(r*(1+r))-(1-vp)/(r*r))-lp*n*vl/(1+r);
+    if(Math.abs(dpv)<1e-18)break;
+    const dr=f/dpv;r-=dr;if(Math.abs(dr)<1e-10)break;
+  }
+  if(r<=0||r>0.5)return null;
+  return (Math.pow(1+r,12)-1)*100; // annual effective rate
 }
 
 // ── Auto-calculate PMT payment ──────────────────
@@ -870,8 +899,14 @@ async function saveDebt(){
   if(!name)return toast('กรุณากรอกชื่อหนี้','error');
   if(balance<=0)return toast('กรุณากรอกยอดหนี้คงเหลือ','error');
   const debt={name,balance,rate:parseFloat(document.getElementById('debtRate').value)||0,ratePeriod:document.getElementById('debtRatePeriod').value,minPayment:parseFloat(document.getElementById('debtMinPayment').value)||0,dueDay:parseInt(document.getElementById('debtDueDay').value)||0,type:document.getElementById('debtType').value,original:parseFloat(document.getElementById('debtOriginal').value)||balance,installments:parseInt(document.getElementById('debtInstallments').value)||0,lateFee:parseFloat(document.getElementById('debtLateFee').value)||0,penaltyRate:parseFloat(document.getElementById('debtPenaltyRate').value)||0,collectionFee:parseFloat(document.getElementById('debtCollectionFee').value)||0,lastPayment:parseFloat(document.getElementById('debtLastPayment').value)||0,updatedAt:new Date().toISOString()};
+  // Auto-calc interest rate if missing but have installments + payment
+  if(!debt.rate&&debt.installments&&debt.minPayment&&debt.type!=='credit'){
+    const irr=calcIRR(debt.balance,debt.minPayment,debt.installments,debt.lastPayment);
+    if(irr){debt.rate=parseFloat(irr.toFixed(2));debt.ratePeriod='annual';}
+  }
   if(editingId)await updateDebt(editingId,debt);else await addDebt(debt);
-  toast(editingId?'อัปเดตเรียบร้อย':'เพิ่มหนี้เรียบร้อย','success');
+  const wasAutoCalc=debt.rate&&!document.getElementById('debtRate').value;
+  toast(editingId?'อัปเดตเรียบร้อย'+(wasAutoCalc?' (คำนวณดอกเบี้ย '+debt.rate+'% อัตโนมัติ)':''):'เพิ่มหนี้เรียบร้อย'+(wasAutoCalc?' (คำนวณดอกเบี้ย '+debt.rate+'% อัตโนมัติ)':''),'success');
   hideModal();debts=await getDebts();renderAll();
 }
 function editDebt(id){showModal(id)}
@@ -886,24 +921,11 @@ async function quickCalcRate(id){
   // For installment loans: reverse-calculate IRR from payment
   if(instTypes.includes(d.type)&&d.installments&&d.minPayment){
     const bal=d.balance+calcAccruedInterest(d);
-    const pmt=d.minPayment,lastPmt=d.lastPayment||pmt,n=d.installments;
-    const totalPay=pmt*(n-1)+lastPmt;
-    if(totalPay<=bal){toast('ยอดชำระรวมต้อง > ยอดหนี้','error');return}
-    // Newton for uneven last payment: PV = pmt*[1-(1+r)^-(n-1)]/r + lastPmt*(1+r)^-n
-    let r=0.01;
-    for(let i=0;i<80;i++){
-      const v=1/(1+r),vp=Math.pow(v,n-1),vl=Math.pow(v,n);
-      const pv=pmt*(1-vp)/r+lastPmt*vl;
-      const f=pv-bal;
-      const dpv=pmt*((n-1)*vp/(r*(1+r))-(1-vp)/(r*r))-lastPmt*n*vl/(1+r);
-      if(Math.abs(dpv)<1e-18)break;
-      const dr=f/dpv;r-=dr;if(Math.abs(dr)<1e-10)break;
-    }
-    if(r<=0||r>0.5){toast('คำนวณไม่สำเร็จ','error');return}
-    const annualRate=(Math.pow(1+r,12)-1)*100;
-    await updateDebt(id,{...d,rate:parseFloat(annualRate.toFixed(2)),ratePeriod:'annual',updatedAt:new Date().toISOString()});
+    const irr=calcIRR(bal,d.minPayment,d.installments,d.lastPayment);
+    if(!irr){toast('คำนวณไม่สำเร็จ','error');return}
+    await updateDebt(id,{...d,rate:parseFloat(irr.toFixed(2)),ratePeriod:'annual',updatedAt:new Date().toISOString()});
     debts=await getDebts();renderAll();
-    toast('IRR: '+annualRate.toFixed(2)+'% ต่อปี','success');
+    toast('IRR: '+irr.toFixed(2)+'% ต่อปี','success');
     return;
   }
   // For revolving / nano: convert current rate to annual equivalent
