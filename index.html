@@ -272,6 +272,8 @@ nav.tabs button:hover:not(.active){color:var(--text);background:rgba(255,255,255
         <option value="car">🚗 สินเชื่อรถยนต์</option>
         <option value="personal">👤 เงินกู้ส่วนบุคคล</option>
         <option value="student">🎓 กยศ./สินเชื่อการศึกษา</option>
+        <option value="nano">🏪 Nano Finance</option>
+        <option value="paylater">🛒 Pay Later</option>
         <option value="other">📋 อื่นๆ</option>
       </select>
     </div>
@@ -281,11 +283,19 @@ nav.tabs button:hover:not(.active){color:var(--text);background:rgba(255,255,255
         <input type="number" id="debtBalance" placeholder="0" min="0">
       </div>
       <div class="form-group">
-        <label>อัตราดอกเบี้ย (% ต่อปี)</label>
+        <label>อัตราดอกเบี้ย</label>
         <input type="number" id="debtRate" placeholder="0" min="0" step="0.01">
       </div>
     </div>
     <div class="form-row">
+      <div class="form-group">
+        <label>คิดดอกเบี้ยแบบ</label>
+        <select id="debtRatePeriod">
+          <option value="annual">📅 ต่อปี (APR)</option>
+          <option value="monthly">📆 ต่อเดือน</option>
+          <option value="daily">📋 ต่อวัน</option>
+        </select>
+      </div>
       <div class="form-group">
         <label>ขั้นต่ำต่อเดือน (บาท)</label>
         <input type="number" id="debtMinPayment" placeholder="0" min="0">
@@ -293,6 +303,16 @@ nav.tabs button:hover:not(.active){color:var(--text);background:rgba(255,255,255
       <div class="form-group">
         <label>วันครบกำหนด (วันที่)</label>
         <input type="number" id="debtDueDay" placeholder="1-31" min="1" max="31">
+      </div>
+    </div>
+    <div class="form-row" id="paylaterFields" style="display:none">
+      <div class="form-group">
+        <label>จำนวนงวดที่เหลือ</label>
+        <input type="number" id="debtInstallments" placeholder="0" min="0">
+      </div>
+      <div class="form-group">
+        <label>ค่าปรับผิดนัด (บาท/ครั้ง)</label>
+        <input type="number" id="debtLateFee" placeholder="0" min="0">
       </div>
     </div>
     <div class="form-group">
@@ -348,8 +368,8 @@ function dismissInstall(){document.getElementById('installBanner').classList.add
 // ── Format helpers ──────────────────────────────
 const fmt=n=>new Intl.NumberFormat('th-TH',{style:'currency',currency:'THB',minimumFractionDigits:0,maximumFractionDigits:0}).format(n).replace('THB','฿');
 const pct=n=>n.toFixed(2)+'%';
-function typeIcon(t){const m={'credit':'💳','home':'🏠','car':'🚗','personal':'👤','student':'🎓','other':'📋'};return m[t]||'📋'}
-function typeName(t){const m={'credit':'บัตรเครดิต','home':'สินเชื่อบ้าน','car':'สินเชื่อรถยนต์','personal':'เงินกู้ส่วนบุคคล','student':'กยศ./การศึกษา','other':'อื่นๆ'};return m[t]||'อื่นๆ'}
+function typeIcon(t){const m={'credit':'💳','home':'🏠','car':'🚗','personal':'👤','student':'🎓','nano':'🏪','paylater':'🛒','other':'📋'};return m[t]||'📋'}
+function typeName(t){const m={'credit':'บัตรเครดิต','home':'สินเชื่อบ้าน','car':'สินเชื่อรถยนต์','personal':'เงินกู้ส่วนบุคคล','student':'กยศ./การศึกษา','nano':'Nano Finance','paylater':'Pay Later','other':'อื่นๆ'};return m[t]||'อื่นๆ'}
 function monthStr(m){const y=Math.floor(m/12),r=m%12;return y>0?`${y} ปี ${r} เดือน`:`${m} เดือน`}
 
 // ── Tabs ────────────────────────────────────────
@@ -409,9 +429,12 @@ function renderDashboard(){
     document.getElementById('debtList').innerHTML=debts.map(d=>{
       const paid2=d.original?Math.max(0,d.original-d.balance):0;
       const progress2=d.original?Math.min(100,(paid2/d.original)*100):0;
+      let extraInfo='';
+      if(d.type==='paylater'&&d.installments)extraInfo=` · ${d.installments} งวด`+(d.lateFee?` · ค่าปรับ ${fmt(d.lateFee)}`:'');
+      else if(d.type==='nano')extraInfo=' · ดอก'+(d.ratePeriod==='daily'?'รายวัน':d.ratePeriod==='monthly'?'รายเดือน':'รายปี');
       return `<div class="debt-card glass" onclick="editDebt(${d.id})">
         <div class="debt-icon">${typeIcon(d.type)}</div>
-        <div class="debt-info"><div class="name">${esc(d.name)}</div><div class="meta">${typeName(d.type)} · ${pct(d.rate)} · ขั้นต่ำ ${fmt(d.minPayment)}</div>
+        <div class="debt-info"><div class="name">${esc(d.name)}</div><div class="meta">${typeName(d.type)} · ${pct(d.rate)} · ขั้นต่ำ ${fmt(d.minPayment)}${extraInfo}</div>
         ${d.original?`<div style="margin-top:4px"><div class="progress-bar" style="height:6px"><div class="progress-fill" style="width:${progress2}%"></div></div></div>`:''}</div>
         <div class="debt-amount"><div class="balance">${fmt(d.balance)}</div><div class="rate">${d.dueDay?`ครบ ${d.dueDay}`:''}</div></div>
         <button class="delete-btn" onclick="event.stopPropagation();confirmDelete(${d.id},'${esc(d.name)}')">🗑️</button></div>`;
@@ -421,8 +444,9 @@ function renderDashboard(){
 function esc(s){return(String(s||'').replace(/&/g,'&amp;').replace(/</g,'<').replace(/>/g,'>').replace(/"/g,'&quot;').replace(/'/g,'&#39;'))}
 
 // ── Simulation Engine ───────────────────────────
+function monthlyRate(debt){const r=debt.rate||0;const p=debt.ratePeriod||'annual';if(p==='annual')return r/100/12;if(p==='monthly')return r/100;if(p==='daily')return r/100*30;return r/100/12}
 function simulate(method, extraPayment=0){
-  const dlist=debts.map(d=>({name:d.name,type:d.type,balance:d.balance,rate:d.rate,minPayment:d.minPayment||0}));
+  const dlist=debts.map(d=>({name:d.name,type:d.type,balance:d.balance,rate:d.rate,ratePeriod:d.ratePeriod||'annual',minPayment:d.minPayment||0,installments:d.installments||0,lateFee:d.lateFee||0}));
   const totalMin=dlist.reduce((s,d)=>s+d.minPayment,0);
   const totalPayment=totalMin+extraPayment;
   let months=0,maxMonths=600;
@@ -435,7 +459,7 @@ function simulate(method, extraPayment=0){
     // Pay minimums
     for(const d of dlist){if(d.balance<=0.01)continue;const pay=Math.min(d.minPayment,d.balance);d.balance-=pay;totalPaid+=pay;remaining-=pay}
     // Apply interest
-    for(const d of dlist){if(d.balance<=0.01)continue;d.balance+=d.balance*((d.rate||0)/100/12)}
+    for(const d of dlist){if(d.balance<=0.01)continue;d.balance+=d.balance*monthlyRate(d)}
     // Apply extra based on method
     if(remaining>0.01){
       const active=dlist.filter(d=>d.balance>0.01);
@@ -551,14 +575,14 @@ function runSimulation(){
   document.getElementById('simDesc').textContent=`จ่ายรวม ${fmt(totalMin+extra)}/เดือน (ขั้นต่ำ ${fmt(totalMin)} + เพิ่ม ${fmt(extra)}) · ดอกเบี้ยรวม ${fmt(result.totalInterest)}`;
 
   // Generate year-by-year table
-  const dlist=debts.map(d=>({name:d.name,type:d.type,balance:d.balance,rate:d.rate,minPayment:d.minPayment||0}));
+  const dlist=debts.map(d=>({name:d.name,type:d.type,balance:d.balance,rate:d.rate,ratePeriod:d.ratePeriod||'annual',minPayment:d.minPayment||0}));
   const totalPayment=totalMin+extra;
   let m=0;const records=[];
   const initTotal=dlist.reduce((s,d)=>s+d.balance,0);
   while(dlist.some(d=>d.balance>0.01)&&m<Math.min(result.months>0?result.months:600,600)){
     m++;let rem=totalPayment;
     for(const d of dlist){if(d.balance<=0.01)continue;const pay=Math.min(d.minPayment,d.balance);d.balance-=pay;rem-=pay}
-    for(const d of dlist){if(d.balance<=0.01)continue;d.balance+=d.balance*((d.rate||0)/100/12)}
+    for(const d of dlist){if(d.balance<=0.01)continue;d.balance+=d.balance*monthlyRate(d)}
     if(rem>0.01){
       const active=dlist.filter(d=>d.balance>0.01);
       if(currentSimMethod==='avalanche')active.sort((a,b)=>(b.rate||0)-(a.rate||0));
@@ -607,8 +631,8 @@ function showModal(id=null){
   document.getElementById('modalOverlay').classList.remove('hidden');
   document.getElementById('deleteDebtBtn').classList.toggle('hidden',!id);
   document.getElementById('modalTitle').textContent=id?'แก้ไขหนี้':'เพิ่มหนี้ใหม่';
-  if(id){const d=debts.find(x=>x.id===id);if(d){document.getElementById('debtName').value=d.name||'';document.getElementById('debtType').value=d.type||'credit';document.getElementById('debtBalance').value=d.balance||'';document.getElementById('debtRate').value=d.rate||'';document.getElementById('debtMinPayment').value=d.minPayment||'';document.getElementById('debtDueDay').value=d.dueDay||'';document.getElementById('debtOriginal').value=d.original||'';document.getElementById('debtId').value=d.id}}
-  else{document.getElementById('debtName').value='';document.getElementById('debtBalance').value='';document.getElementById('debtRate').value='';document.getElementById('debtMinPayment').value='';document.getElementById('debtDueDay').value='';document.getElementById('debtOriginal').value='';document.getElementById('debtId').value=''}
+  if(id){const d=debts.find(x=>x.id===id);if(d){document.getElementById('debtName').value=d.name||'';document.getElementById('debtType').value=d.type||'credit';document.getElementById('debtBalance').value=d.balance||'';document.getElementById('debtRate').value=d.rate||'';document.getElementById('debtRatePeriod').value=d.ratePeriod||'annual';document.getElementById('debtMinPayment').value=d.minPayment||'';document.getElementById('debtDueDay').value=d.dueDay||'';document.getElementById('debtOriginal').value=d.original||'';document.getElementById('debtInstallments').value=d.installments||'';document.getElementById('debtLateFee').value=d.lateFee||'';document.getElementById('debtId').value=d.id;document.getElementById('paylaterFields').style.display=d.type==='paylater'?'grid':'none'}}
+  else{document.getElementById('debtName').value='';document.getElementById('debtBalance').value='';document.getElementById('debtRate').value='';document.getElementById('debtRatePeriod').value='annual';document.getElementById('debtMinPayment').value='';document.getElementById('debtDueDay').value='';document.getElementById('debtOriginal').value='';document.getElementById('debtInstallments').value='';document.getElementById('debtLateFee').value='';document.getElementById('debtId').value='';document.getElementById('paylaterFields').style.display='none'}
   document.getElementById('debtName').focus();
 }
 function hideModal(){document.getElementById('modalOverlay').classList.add('hidden');editingId=null}
@@ -617,7 +641,7 @@ async function saveDebt(){
   const balance=parseFloat(document.getElementById('debtBalance').value)||0;
   if(!name)return toast('กรุณากรอกชื่อหนี้','error');
   if(balance<=0)return toast('กรุณากรอกยอดหนี้คงเหลือ','error');
-  const debt={name,balance,rate:parseFloat(document.getElementById('debtRate').value)||0,minPayment:parseFloat(document.getElementById('debtMinPayment').value)||0,dueDay:parseInt(document.getElementById('debtDueDay').value)||0,type:document.getElementById('debtType').value,original:parseFloat(document.getElementById('debtOriginal').value)||balance,updatedAt:new Date().toISOString()};
+  const debt={name,balance,rate:parseFloat(document.getElementById('debtRate').value)||0,ratePeriod:document.getElementById('debtRatePeriod').value,minPayment:parseFloat(document.getElementById('debtMinPayment').value)||0,dueDay:parseInt(document.getElementById('debtDueDay').value)||0,type:document.getElementById('debtType').value,original:parseFloat(document.getElementById('debtOriginal').value)||balance,installments:parseInt(document.getElementById('debtInstallments').value)||0,lateFee:parseFloat(document.getElementById('debtLateFee').value)||0,updatedAt:new Date().toISOString()};
   if(editingId)await updateDebt(editingId,debt);else await addDebt(debt);
   toast(editingId?'อัปเดตเรียบร้อย':'เพิ่มหนี้เรียบร้อย','success');
   hideModal();debts=await getDebts();renderAll();
@@ -641,6 +665,12 @@ if('serviceWorker' in navigator){
 
 // ── Start ───────────────────────────────────────
 init();
+
+// Type change → toggle paylater fields
+document.getElementById('debtType').addEventListener('change',function(){
+  document.getElementById('paylaterFields').style.display=this.value==='paylater'?'grid':'none';
+  if(this.value==='nano')document.getElementById('debtRatePeriod').value='daily';
+});
 </script>
 </body>
 </html>
