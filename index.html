@@ -66,6 +66,9 @@ nav.tabs button:hover:not(.active){color:var(--text);background:rgba(255,255,255
 .debt-card .apply-btn{width:28px;height:28px;border:none;border-radius:50%;background:rgba(245,158,11,0.2);color:var(--accent);cursor:pointer;font-size:0.8rem;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity 0.2s;flex-shrink:0}
 .debt-card:hover .apply-btn{opacity:1}
 .debt-card .apply-btn:hover{background:rgba(245,158,11,0.4)}
+.debt-card .calc-btn{width:28px;height:28px;border:none;border-radius:50%;background:rgba(59,130,246,0.2);color:var(--info);cursor:pointer;font-size:0.8rem;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity 0.2s;flex-shrink:0}
+.debt-card:hover .calc-btn{opacity:1}
+.debt-card .calc-btn:hover{background:rgba(59,130,246,0.4)}
 
 /* Strategy */
 .strategy-section{margin-bottom:20px}
@@ -492,6 +495,7 @@ function renderDashboard(){
           (accrued>0?'<div class="rate" style="color:var(--danger)">'+accruedBadge+'</div>':'<div class="rate">'+dueDateStr+'</div>')+
         '</div>'+
         applyBtn+
+        (instTypes.includes(d.type)&&d.installments?'<button class="calc-btn" onclick="event.stopPropagation();quickCalcRate('+d.id+')" title="คำนวณดอกเบี้ย">🔍</button>':'')+
         '<button class="delete-btn" onclick="event.stopPropagation();confirmDelete('+d.id+',\''+esc(d.name)+'\')">🗑️</button></div>';
     }).join('');
   }
@@ -794,6 +798,25 @@ async function saveDebt(){
 function editDebt(id){showModal(id)}
 async function confirmDelete(id,name){if(confirm(`ลบ "${name}" ใช่หรือไม่?`)){await removeDebt(id);debts=await getDebts();renderAll();toast('ลบหนี้เรียบร้อย','success')}}
 async function deleteDebt(){if(editingId){await removeDebt(editingId);hideModal();debts=await getDebts();renderAll();toast('ลบหนี้เรียบร้อย','success')}}
+
+// ── Quick recalc from dashboard ────────────────
+async function quickCalcRate(id){
+  const d=debts.find(x=>x.id===id);
+  if(!d||!d.installments||!d.minPayment)return;
+  const bal=d.balance+calcAccruedInterest(d);
+  const pmt=d.minPayment,n=d.installments;
+  if(pmt*n<=bal){toast('ข้อมูลไม่พอคำนวณ — ค่างวด×งวดต้อง > ยอดหนี้','error');return}
+  let r=0.01;
+  for(let i=0;i<50;i++){
+    const a=Math.pow(1+r,n),f=pmt-bal*r*a/(a-1),df=-bal*(a/(a-1)-r*n*a/Math.pow(a-1,2));
+    if(Math.abs(df)<1e-12)break;const dr=f/df;r-=dr;if(Math.abs(dr)<1e-8)break;
+  }
+  if(r<=0||r>0.5){toast('คำนวณไม่สำเร็จ','error');return}
+  const annualRate=(Math.pow(1+r,12)-1)*100;
+  await updateDebt(id,{...d,rate:parseFloat(annualRate.toFixed(2)),ratePeriod:'annual',updatedAt:new Date().toISOString()});
+  debts=await getDebts();renderAll();
+  toast('อัปเดตดอกเบี้ยเป็น '+annualRate.toFixed(2)+'% ต่อปี','success');
+}
 
 // ── Toast ───────────────────────────────────────
 function toast(msg,type='success'){const c=document.getElementById('toastContainer');const e=document.createElement('div');e.className='toast '+type;e.textContent=msg;c.appendChild(e);setTimeout(()=>e.remove(),2500)}
