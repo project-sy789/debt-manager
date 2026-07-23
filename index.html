@@ -12,7 +12,7 @@
 :root{
   --bg:#0f172a;--bg2:#1e293b;--bg3:#334155;--text:#f1f5f9;
   --muted:#94a3b8;--accent:#f59e0b;--danger:#ef4444;--success:#10b981;
-  --info:#3b82f6;--card-bg:rgba(30,41,59,0.7);--glass:rgba(255,255,255,0.05);
+  --info:#3b82f6;--purple:#8b5cf6;--card-bg:rgba(30,41,59,0.7);--glass:rgba(255,255,255,0.05);
   --border:rgba(255,255,255,0.08);--shadow:0 8px 32px rgba(0,0,0,0.3);
 }
 body{
@@ -23,51 +23,32 @@ body{
 }
 .container{max-width:900px;margin:0 auto;padding:16px;padding-bottom:80px}
 
-/* Glassmorphism */
 .glass{
   background:var(--card-bg);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
   border:1px solid var(--border);border-radius:20px;box-shadow:var(--shadow);
 }
 
-/* Header */
-header{
-  display:flex;align-items:center;justify-content:space-between;
-  padding:16px 20px;margin-bottom:20px;
-}
+header{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;margin-bottom:20px}
 header h1{font-size:1.5rem;font-weight:800;display:flex;align-items:center;gap:8px}
 header h1 span{font-size:1.8rem}
 
-/* Nav tabs */
-nav.tabs{
-  display:flex;gap:4px;margin-bottom:16px;padding:4px;background:var(--glass);border-radius:16px;
-}
-nav.tabs button{
-  flex:1;padding:10px 12px;border:none;border-radius:12px;cursor:pointer;
-  font-size:0.85rem;font-weight:600;background:transparent;color:var(--muted);
-  transition:all 0.3s;font-family:inherit;
-}
+nav.tabs{display:flex;gap:4px;margin-bottom:16px;padding:4px;background:var(--glass);border-radius:16px}
+nav.tabs button{flex:1;padding:10px 12px;border:none;border-radius:12px;cursor:pointer;font-size:0.85rem;font-weight:600;background:transparent;color:var(--muted);transition:all 0.3s;font-family:inherit}
 nav.tabs button.active{background:var(--accent);color:#0f172a;box-shadow:0 4px 12px rgba(245,158,11,0.3)}
 nav.tabs button:hover:not(.active){color:var(--text);background:rgba(255,255,255,0.05)}
 
-/* Summary cards */
 .summary-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:20px}
 .summary-card{padding:18px;text-align:center}
 .summary-card .val{font-size:1.6rem;font-weight:800;line-height:1.2}
 .summary-card .lbl{font-size:0.75rem;color:var(--muted);margin-top:4px}
-.val.danger{color:var(--danger)}
-.val.warning{color:var(--accent)}
-.val.success{color:var(--success)}
-.val.info{color:var(--info)}
+.val.danger{color:var(--danger)}.val.warning{color:var(--accent)}.val.success{color:var(--success)}.val.info{color:var(--info)}.val.purple{color:var(--purple)}
 
-/* Progress bar */
 .progress-section{padding:16px 20px;margin-bottom:20px}
 .progress-section h3{font-size:0.9rem;margin-bottom:12px;color:var(--muted)}
 .progress-bar{height:12px;background:var(--bg3);border-radius:6px;overflow:hidden;margin-bottom:8px}
-.progress-fill{height:100%;border-radius:6px;background:linear-gradient(90deg,var(--danger),var(--accent),var(--success));
-transition:width 0.8s cubic-bezier(0.4,0,0.2,1)}
+.progress-fill{height:100%;border-radius:6px;background:linear-gradient(90deg,var(--danger),var(--accent),var(--success));transition:width 0.8s cubic-bezier(0.4,0,0.2,1)}
 .progress-labels{display:flex;justify-content:space-between;font-size:0.75rem;color:var(--muted)}
 
-/* Debt list */
 .debt-list{display:flex;flex-direction:column;gap:10px}
 .debt-card{padding:16px;display:flex;align-items:center;gap:14px;cursor:pointer;transition:all 0.2s}
 .debt-card:hover{transform:translateY(-2px);border-color:rgba(255,255,255,0.15)}
@@ -78,32 +59,18 @@ transition:width 0.8s cubic-bezier(0.4,0,0.2,1)}
 .debt-amount{text-align:right;flex-shrink:0}
 .debt-amount .balance{font-weight:700;font-size:1.1rem}
 .debt-amount .rate{font-size:0.75rem;color:var(--muted)}
-.debt-card .delete-btn{
-  width:32px;height:32px;border:none;border-radius:50%;background:rgba(239,68,68,0.15);
-  color:var(--danger);cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;
-  opacity:0;transition:opacity 0.2s;flex-shrink:0
-}
+.debt-card .delete-btn{width:32px;height:32px;border:none;border-radius:50%;background:rgba(239,68,68,0.15);color:var(--danger);cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity 0.2s;flex-shrink:0}
 .debt-card:hover .delete-btn{opacity:1}
 .debt-card .delete-btn:hover{background:rgba(239,68,68,0.3)}
 
 /* Strategy */
 .strategy-section{margin-bottom:20px}
-.strategy-header{display:flex;gap:8px;margin-bottom:16px}
-.strategy-header button{
-  flex:1;padding:10px;border:1px solid var(--border);border-radius:12px;
-  background:transparent;color:var(--text);cursor:pointer;font-weight:600;
-  font-family:inherit;transition:all 0.2s;font-size:0.85rem
-}
+.strategy-header{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap}
+.strategy-header button{flex:1;min-width:100px;padding:10px 8px;border:1px solid var(--border);border-radius:12px;background:transparent;color:var(--text);cursor:pointer;font-weight:600;font-family:inherit;transition:all 0.2s;font-size:0.8rem}
 .strategy-header button.active{border-color:var(--accent);background:rgba(245,158,11,0.1);color:var(--accent)}
 .priority-list{display:flex;flex-direction:column;gap:8px}
-.priority-item{
-  display:flex;align-items:center;gap:12px;padding:14px 16px;
-  border-radius:14px;background:var(--glass);border:1px solid var(--border);
-}
-.priority-rank{
-  width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;
-  font-weight:800;font-size:0.85rem;flex-shrink:0
-}
+.priority-item{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:14px;background:var(--glass);border:1px solid var(--border)}
+.priority-rank{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:0.85rem;flex-shrink:0}
 .priority-rank.r1{background:var(--danger);color:#fff}
 .priority-rank.r2{background:var(--accent);color:#0f172a}
 .priority-rank.r3{background:var(--info);color:#fff}
@@ -113,15 +80,25 @@ transition:width 0.8s cubic-bezier(0.4,0,0.2,1)}
 .priority-info .pd{font-size:0.75rem;color:var(--muted)}
 .priority-extra{text-align:right;font-size:0.8rem;color:var(--muted);flex-shrink:0}
 
+/* Comparison cards */
+.comparison-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:16px}
+.compare-card{padding:16px;text-align:center;position:relative}
+.compare-card .method-name{font-size:0.85rem;font-weight:700;margin-bottom:10px}
+.compare-card .method-icon{font-size:1.5rem}
+.compare-card .big-num{font-size:1.8rem;font-weight:800;margin:4px 0}
+.compare-card .sub{font-size:0.7rem;color:var(--muted)}
+.compare-card.best{border-color:var(--success);box-shadow:0 0 20px rgba(16,185,129,0.15)}
+.compare-card .badge{position:absolute;top:-10px;right:-10px;background:var(--success);color:#000;font-size:0.65rem;font-weight:800;padding:3px 10px;border-radius:20px}
+
 /* Simulator */
 .sim-inputs{display:flex;flex-direction:column;gap:12px;margin-bottom:16px}
 .sim-inputs label{font-size:0.8rem;font-weight:600;color:var(--muted)}
-.sim-inputs input{
-  width:100%;padding:12px 16px;border-radius:12px;border:1px solid var(--border);
-  background:var(--glass);color:var(--text);font-size:1rem;font-family:inherit
-}
+.sim-inputs input{width:100%;padding:12px 16px;border-radius:12px;border:1px solid var(--border);background:var(--glass);color:var(--text);font-size:1rem;font-family:inherit}
 .sim-inputs input:focus{outline:none;border-color:var(--accent)}
-.sim-result{padding:16px;text-align:center}
+.sim-method-select{display:flex;gap:4px;margin-bottom:16px}
+.sim-method-select button{flex:1;padding:8px;border:1px solid var(--border);border-radius:10px;background:transparent;color:var(--muted);cursor:pointer;font-size:0.75rem;font-weight:600;font-family:inherit;transition:all 0.2s}
+.sim-method-select button.active{border-color:var(--accent);background:rgba(245,158,11,0.1);color:var(--accent)}
+.sim-result{padding:16px;text-align:center;margin-bottom:12px}
 .sim-result .months{font-size:2rem;font-weight:800;color:var(--success)}
 .sim-result .desc{font-size:0.8rem;color:var(--muted);margin-top:4px}
 .sim-table{width:100%;border-collapse:collapse;font-size:0.8rem;margin-top:12px}
@@ -130,90 +107,58 @@ transition:width 0.8s cubic-bezier(0.4,0,0.2,1)}
 .sim-table td{color:var(--text)}
 
 /* Form Modal */
-.modal-overlay{
-  position:fixed;inset:0;background:rgba(0,0,0,0.6);backdrop-filter:blur(4px);
-  display:flex;align-items:flex-end;justify-content:center;z-index:100;
-  animation:fadeIn 0.2s ease
-}
-.modal{
-  width:100%;max-width:500px;max-height:85vh;overflow-y:auto;
-  border-radius:24px 24px 0 0;padding:24px;animation:slideUp 0.3s ease
-}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.6);backdrop-filter:blur(4px);display:flex;align-items:flex-end;justify-content:center;z-index:100;animation:fadeIn 0.2s ease}
+.modal{width:100%;max-width:500px;max-height:85vh;overflow-y:auto;border-radius:24px 24px 0 0;padding:24px;animation:slideUp 0.3s ease}
 @keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
 .modal h2{font-size:1.3rem;margin-bottom:20px}
 .form-group{margin-bottom:16px}
 .form-group label{display:block;font-size:0.8rem;font-weight:600;color:var(--muted);margin-bottom:6px}
-.form-group input,.form-group select{
-  width:100%;padding:12px 16px;border-radius:12px;border:1px solid var(--border);
-  background:var(--glass);color:var(--text);font-size:1rem;font-family:inherit
-}
+.form-group input,.form-group select{width:100%;padding:12px 16px;border-radius:12px;border:1px solid var(--border);background:var(--glass);color:var(--text);font-size:1rem;font-family:inherit}
 .form-group input:focus,.form-group select:focus{outline:none;border-color:var(--accent)}
 .form-group select option{background:var(--bg2);color:var(--text)}
 .form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .btn-row{display:flex;gap:10px;margin-top:20px}
-.btn{
-  flex:1;padding:14px;border:none;border-radius:14px;font-weight:700;font-size:0.95rem;
-  cursor:pointer;transition:all 0.2s;font-family:inherit
-}
+.btn{flex:1;padding:14px;border:none;border-radius:14px;font-weight:700;font-size:0.95rem;cursor:pointer;transition:all 0.2s;font-family:inherit}
 .btn-primary{background:var(--accent);color:#0f172a}
 .btn-primary:hover{box-shadow:0 4px 16px rgba(245,158,11,0.4);transform:translateY(-1px)}
 .btn-secondary{background:var(--bg3);color:var(--text)}
 .btn-danger{background:rgba(239,68,68,0.15);color:var(--danger)}
 
-/* Empty state */
 .empty-state{text-align:center;padding:40px 20px}
 .empty-state .icon{font-size:4rem;margin-bottom:16px}
 .empty-state h3{font-size:1.1rem;margin-bottom:8px}
 .empty-state p{color:var(--muted);font-size:0.85rem;margin-bottom:20px}
 
-/* FAB */
-.fab{
-  position:fixed;bottom:24px;right:24px;width:56px;height:56px;
-  border-radius:50%;background:var(--accent);color:#0f172a;border:none;
-  font-size:1.8rem;cursor:pointer;box-shadow:0 8px 24px rgba(245,158,11,0.4);
-  display:flex;align-items:center;justify-content:center;z-index:50;
-  transition:all 0.3s
-}
+.fab{position:fixed;bottom:24px;right:24px;width:56px;height:56px;border-radius:50%;background:var(--accent);color:#0f172a;border:none;font-size:1.8rem;cursor:pointer;box-shadow:0 8px 24px rgba(245,158,11,0.4);display:flex;align-items:center;justify-content:center;z-index:50;transition:all 0.3s}
 .fab:hover{transform:scale(1.1)}
 
-/* Toast */
-.toast{
-  position:fixed;bottom:100px;left:50%;transform:translateX(-50%);z-index:200;
-  padding:12px 24px;border-radius:14px;font-weight:600;font-size:0.85rem;
-  animation:toastIn 0.3s ease,toastOut 0.3s ease 2s forwards
-}
+.toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);z-index:200;padding:12px 24px;border-radius:14px;font-weight:600;font-size:0.85rem;animation:toastIn 0.3s ease,toastOut 0.3s ease 2s forwards}
 .toast.success{background:var(--success);color:#000}
 .toast.error{background:var(--danger);color:#fff}
 @keyframes toastIn{from{opacity:0;transform:translateX(-50%) translateY(20px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
 @keyframes toastOut{from{opacity:1}to{opacity:0}}
 
-/* Hide class */
 .hidden{display:none!important}
 
-/* Responsive */
+.highlight-text{display:inline-block;background:rgba(245,158,11,0.15);color:var(--accent);padding:2px 8px;border-radius:6px;font-weight:600;font-size:0.85rem}
+
 @media(max-width:480px){
   .container{padding:12px;padding-bottom:80px}
   .summary-grid{grid-template-columns:1fr 1fr;gap:8px}
   .summary-card{padding:14px 10px}
   .summary-card .val{font-size:1.3rem}
   .form-row{grid-template-columns:1fr}
+  .comparison-grid{grid-template-columns:1fr}
+  .strategy-header button{font-size:0.72rem;padding:8px 4px}
 }
 
-/* PWA install banner */
-.install-banner{
-  position:fixed;bottom:90px;left:16px;right:16px;z-index:60;
-  padding:16px;display:flex;align-items:center;gap:12px;
-  animation:slideUp 0.3s ease
-}
+.install-banner{position:fixed;bottom:90px;left:16px;right:16px;z-index:60;padding:16px;display:flex;align-items:center;gap:12px;animation:slideUp 0.3s ease}
 .install-banner .icon{font-size:2rem}
 .install-banner .text{flex:1}
 .install-banner .text strong{display:block;font-size:0.9rem}
 .install-banner .text small{color:var(--muted);font-size:0.75rem}
-.install-banner button{
-  padding:10px 20px;border:none;border-radius:12px;background:var(--accent);
-  color:#0f172a;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap
-}
+.install-banner button{padding:10px 20px;border:none;border-radius:12px;background:var(--accent);color:#0f172a;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap}
 .install-banner .close{background:transparent;color:var(--muted);padding:8px;font-size:1.2rem}
 </style>
 </head>
@@ -253,16 +198,26 @@ transition:width 0.8s cubic-bezier(0.4,0,0.2,1)}
   <!-- Strategy Tab -->
   <section id="tab-strategy" class="hidden">
     <div class="strategy-section">
-      <div class="strategy-header">
-        <button class="active" data-method="avalanche">🏔️ ถล่มทลาย (Avalanche)</button>
-        <button data-method="snowball">☃️ ก้อนหิมะ (Snowball)</button>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+        <h3 style="font-size:0.9rem;color:var(--muted)">เลือกวิธีชำระ</h3>
+        <span class="highlight-text" id="strategyVerdict"></span>
       </div>
-      <p style="font-size:0.8rem;color:var(--muted);margin-bottom:16px" id="strategyDesc">ชำระหนี้ดอกเบี้ยสูงสุดก่อน — ประหยัดดอกเบี้ยมากที่สุดในระยะยาว</p>
+      <div class="strategy-header">
+        <button class="active" data-method="avalanche">🏔️ ถล่มทลาย</button>
+        <button data-method="snowball">☃️ ก้อนหิมะ</button>
+        <button data-method="hybrid">⚡ ผสมผสาน</button>
+      </div>
+      <p style="font-size:0.8rem;color:var(--muted);margin-bottom:16px" id="strategyDesc"></p>
       <div class="priority-list" id="priorityList"></div>
       <div class="empty-state glass hidden" id="strategyEmpty">
         <div class="icon">📊</div>
         <h3>ไม่มีข้อมูลให้วิเคราะห์</h3>
         <p>เพิ่มหนี้อย่างน้อย 1 รายการเพื่อดูลำดับการชำระ</p>
+      </div>
+      <!-- Comparison Section -->
+      <div class="hidden" id="comparisonSection" style="margin-top:20px">
+        <h3 style="font-size:0.9rem;color:var(--muted);margin-bottom:12px">📊 เปรียบเทียบทั้ง 3 วิธี</h3>
+        <div class="comparison-grid" id="comparisonGrid"></div>
       </div>
     </div>
   </section>
@@ -275,12 +230,22 @@ transition:width 0.8s cubic-bezier(0.4,0,0.2,1)}
         <label>จำนวนเงินเพิ่มต่อเดือน (บาท)</label>
         <input type="number" id="extraPayment" placeholder="เช่น 5000" min="0" value="5000">
       </div>
+      <div class="sim-method-select">
+        <button class="active" data-sim-method="avalanche">🏔️ ถล่มทลาย</button>
+        <button data-sim-method="snowball">☃️ ก้อนหิมะ</button>
+        <button data-sim-method="hybrid">⚡ ผสมผสาน</button>
+      </div>
       <button class="btn btn-primary" onclick="runSimulation()" style="width:100%">คำนวณ</button>
     </div>
     <div class="sim-result glass hidden" id="simResult">
       <div class="months" id="simMonths">-</div>
       <div class="desc" id="simDesc"></div>
       <table class="sim-table" id="simTable"></table>
+    </div>
+    <!-- Full comparison in simulator -->
+    <div class="hidden" id="simCompareSection" style="margin-bottom:16px">
+      <h3 style="font-size:0.9rem;color:var(--muted);margin-bottom:10px">📊 เปรียบเทียบทั้ง 3 วิธี</h3>
+      <div class="comparison-grid" id="simCompareGrid"></div>
     </div>
     <div class="empty-state glass" id="simEmpty">
       <div class="icon">🧮</div>
@@ -290,10 +255,8 @@ transition:width 0.8s cubic-bezier(0.4,0,0.2,1)}
   </section>
 </div>
 
-<!-- FAB -->
 <button class="fab" onclick="showModal()" title="เพิ่มหนี้">+</button>
 
-<!-- Modal (hidden by default) -->
 <div class="modal-overlay hidden" id="modalOverlay" onclick="if(event.target===this)hideModal()">
   <div class="modal glass" id="modal">
     <h2 id="modalTitle">เพิ่มหนี้ใหม่</h2>
@@ -345,18 +308,13 @@ transition:width 0.8s cubic-bezier(0.4,0,0.2,1)}
   </div>
 </div>
 
-<!-- Install banner -->
 <div class="install-banner glass hidden" id="installBanner">
   <div class="icon">📲</div>
-  <div class="text">
-    <strong>ติดตั้งแอป</strong>
-    <small>ใช้งานสะดวกเหมือนแอปจริง</small>
-  </div>
+  <div class="text"><strong>ติดตั้งแอป</strong><small>ใช้งานสะดวกเหมือนแอปจริง</small></div>
   <button onclick="installPWA()">ติดตั้ง</button>
   <button class="close" onclick="dismissInstall()">✕</button>
 </div>
 
-<!-- Toast container -->
 <div id="toastContainer"></div>
 
 <script>
@@ -364,46 +322,35 @@ transition:width 0.8s cubic-bezier(0.4,0,0.2,1)}
 
 // ── IndexedDB ──────────────────────────────────
 const DB_NAME='debtManager',STORE='debts';
-function db(){return new Promise((r,j)=>{
-  const o=indexedDB.open(DB_NAME,1);
-  o.onupgradeneeded=e=>{e.target.result.createObjectStore(STORE,{keyPath:'id',autoIncrement:true})};
-  o.onsuccess=e=>r(e.target.result);o.onerror=e=>j(e);
-})}
+function db(){return new Promise((r,j)=>{const o=indexedDB.open(DB_NAME,1);o.onupgradeneeded=e=>{e.target.result.createObjectStore(STORE,{keyPath:'id',autoIncrement:true})};o.onsuccess=e=>r(e.target.result);o.onerror=e=>j(e)})}
 async function getDebts(){const d=await db();return new Promise((r,j)=>{const t=d.transaction(STORE,'readonly').objectStore(STORE).getAll();t.onsuccess=e=>r(e.target.result);t.onerror=j})}
 async function addDebt(debt){const d=await db();return new Promise((r,j)=>{const t=d.transaction(STORE,'readwrite').objectStore(STORE).add(debt);t.onsuccess=e=>r(e.target.result);t.onerror=j})}
 async function updateDebt(id,debt){const d=await db();return new Promise((r,j)=>{const t=d.transaction(STORE,'readwrite').objectStore(STORE).put({...debt,id});t.onsuccess=e=>r(e.target.result);t.onerror=j})}
 async function removeDebt(id){const d=await db();return new Promise((r,j)=>{const t=d.transaction(STORE,'readwrite').objectStore(STORE).delete(id);t.onsuccess=e=>r(e.target.result);t.onerror=j})}
 
 // ── State ───────────────────────────────────────
-let debts=[],editingId=null,currentTab='dashboard',currentMethod='avalanche',deferredPrompt=null;
+let debts=[],editingId=null,currentTab='dashboard',currentMethod='avalanche',currentSimMethod='avalanche',deferredPrompt=null;
 
 // ── Init ────────────────────────────────────────
 async function init(){
   debts=await getDebts();
   renderAll();
   setupTabs();
-  // PWA install
+  setupMethodButtons();
+  setupSimMethodButtons();
   window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;document.getElementById('installBanner').classList.remove('hidden')});
   window.addEventListener('appinstalled',()=>{deferredPrompt=null;document.getElementById('installBanner').classList.add('hidden')});
-  // Check if already installed
   if(window.matchMedia('(display-mode: standalone)').matches)document.getElementById('installBanner').classList.add('hidden');
 }
-function installPWA(){
-  if(deferredPrompt){deferredPrompt.prompt();deferredPrompt.userChoice.then(r=>{if(r.outcome==='accepted')document.getElementById('installBanner').classList.add('hidden');deferredPrompt=null})}
-}
+function installPWA(){if(deferredPrompt){deferredPrompt.prompt();deferredPrompt.userChoice.then(r=>{if(r.outcome==='accepted')document.getElementById('installBanner').classList.add('hidden');deferredPrompt=null})}}
 function dismissInstall(){document.getElementById('installBanner').classList.add('hidden')}
 
 // ── Format helpers ──────────────────────────────
 const fmt=n=>new Intl.NumberFormat('th-TH',{style:'currency',currency:'THB',minimumFractionDigits:0,maximumFractionDigits:0}).format(n).replace('THB','฿');
 const pct=n=>n.toFixed(2)+'%';
-function typeIcon(t){
-  const m={'credit':'💳','home':'🏠','car':'🚗','personal':'👤','student':'🎓','other':'📋'};
-  return m[t]||'📋';
-}
-function typeName(t){
-  const m={'credit':'บัตรเครดิต','home':'สินเชื่อบ้าน','car':'สินเชื่อรถยนต์','personal':'เงินกู้ส่วนบุคคล','student':'กยศ./การศึกษา','other':'อื่นๆ'};
-  return m[t]||'อื่นๆ';
-}
+function typeIcon(t){const m={'credit':'💳','home':'🏠','car':'🚗','personal':'👤','student':'🎓','other':'📋'};return m[t]||'📋'}
+function typeName(t){const m={'credit':'บัตรเครดิต','home':'สินเชื่อบ้าน','car':'สินเชื่อรถยนต์','personal':'เงินกู้ส่วนบุคคล','student':'กยศ./การศึกษา','other':'อื่นๆ'};return m[t]||'อื่นๆ'}
+function monthStr(m){const y=Math.floor(m/12),r=m%12;return y>0?`${y} ปี ${r} เดือน`:`${m} เดือน`}
 
 // ── Tabs ────────────────────────────────────────
 function setupTabs(){
@@ -416,12 +363,22 @@ function setupTabs(){
     if(currentTab==='strategy')renderStrategy();
   }));
 }
+function setupMethodButtons(){
+  document.querySelectorAll('.strategy-header button').forEach(b=>{
+    b.addEventListener('click',()=>{currentMethod=b.dataset.method;setupMethodButtons();renderStrategy()});
+  });
+}
+function setupSimMethodButtons(){
+  document.querySelectorAll('.sim-method-select button').forEach(b=>{
+    b.addEventListener('click',()=>{
+      currentSimMethod=b.dataset.simMethod;
+      setupSimMethodButtons();
+    });
+  });
+}
 
 // ── Render All ──────────────────────────────────
-function renderAll(){
-  renderDashboard();
-  if(currentTab==='strategy')renderStrategy();
-}
+function renderAll(){renderDashboard();if(currentTab==='strategy')renderStrategy()}
 
 // ── Dashboard ───────────────────────────────────
 function renderDashboard(){
@@ -433,23 +390,10 @@ function renderDashboard(){
   const progressPct=totalOriginal>0?Math.min(100,(paid/totalOriginal)*100):0;
 
   document.getElementById('summary').innerHTML=`
-    <div class="summary-card glass">
-      <div class="val danger">${fmt(totalBalance)}</div>
-      <div class="lbl">หนี้คงเหลือทั้งหมด</div>
-    </div>
-    <div class="summary-card glass">
-      <div class="val warning">${fmt(totalMin)}</div>
-      <div class="lbl">ขั้นต่ำต่อเดือน</div>
-    </div>
-    <div class="summary-card glass">
-      <div class="val info">${pct(avgRate)}</div>
-      <div class="lbl">ดอกเบี้ยเฉลี่ย</div>
-    </div>
-    <div class="summary-card glass">
-      <div class="val success">${debts.length}</div>
-      <div class="lbl">รายการหนี้</div>
-    </div>
-  `;
+    <div class="summary-card glass"><div class="val danger">${fmt(totalBalance)}</div><div class="lbl">หนี้คงเหลือทั้งหมด</div></div>
+    <div class="summary-card glass"><div class="val warning">${fmt(totalMin)}</div><div class="lbl">ขั้นต่ำต่อเดือน</div></div>
+    <div class="summary-card glass"><div class="val info">${pct(avgRate)}</div><div class="lbl">ดอกเบี้ยเฉลี่ย</div></div>
+    <div class="summary-card glass"><div class="val success">${debts.length}</div><div class="lbl">รายการหนี้</div></div>`;
 
   document.getElementById('progressFill').style.width=progressPct+'%';
   document.getElementById('progressPaid').textContent='ชำระแล้ว '+fmt(paid);
@@ -465,63 +409,130 @@ function renderDashboard(){
     document.getElementById('debtList').innerHTML=debts.map(d=>{
       const paid2=d.original?Math.max(0,d.original-d.balance):0;
       const progress2=d.original?Math.min(100,(paid2/d.original)*100):0;
-      return `
-      <div class="debt-card glass" onclick="editDebt(${d.id})">
+      return `<div class="debt-card glass" onclick="editDebt(${d.id})">
         <div class="debt-icon">${typeIcon(d.type)}</div>
-        <div class="debt-info">
-          <div class="name">${esc(d.name)}</div>
-          <div class="meta">${typeName(d.type)} · ${pct(d.rate)} · ขั้นต่ำ ${fmt(d.minPayment)}</div>
-          ${d.original?`<div style="margin-top:4px"><div class="progress-bar" style="height:6px"><div class="progress-fill" style="width:${progress2}%"></div></div></div>`:''}
-        </div>
-        <div class="debt-amount">
-          <div class="balance">${fmt(d.balance)}</div>
-          <div class="rate">${d.dueDay?`ครบ ${d.dueDay}`:''}</div>
-        </div>
-        <button class="delete-btn" onclick="event.stopPropagation();confirmDelete(${d.id},'${esc(d.name)}')">🗑️</button>
-      </div>`;
+        <div class="debt-info"><div class="name">${esc(d.name)}</div><div class="meta">${typeName(d.type)} · ${pct(d.rate)} · ขั้นต่ำ ${fmt(d.minPayment)}</div>
+        ${d.original?`<div style="margin-top:4px"><div class="progress-bar" style="height:6px"><div class="progress-fill" style="width:${progress2}%"></div></div></div>`:''}</div>
+        <div class="debt-amount"><div class="balance">${fmt(d.balance)}</div><div class="rate">${d.dueDay?`ครบ ${d.dueDay}`:''}</div></div>
+        <button class="delete-btn" onclick="event.stopPropagation();confirmDelete(${d.id},'${esc(d.name)}')">🗑️</button></div>`;
     }).join('');
   }
 }
-
 function esc(s){return(String(s||'').replace(/&/g,'&amp;').replace(/</g,'<').replace(/>/g,'>').replace(/"/g,'&quot;').replace(/'/g,'&#39;'))}
+
+// ── Simulation Engine ───────────────────────────
+function simulate(method, extraPayment=0){
+  const dlist=debts.map(d=>({name:d.name,type:d.type,balance:d.balance,rate:d.rate,minPayment:d.minPayment||0}));
+  const totalMin=dlist.reduce((s,d)=>s+d.minPayment,0);
+  const totalPayment=totalMin+extraPayment;
+  let months=0,maxMonths=600;
+  const initialTotal=dlist.reduce((s,d)=>s+d.balance,0);
+  let totalPaid=0;
+
+  while(dlist.some(d=>d.balance>0.01) && months<maxMonths){
+    months++;
+    let remaining=totalPayment;
+    // Pay minimums
+    for(const d of dlist){if(d.balance<=0.01)continue;const pay=Math.min(d.minPayment,d.balance);d.balance-=pay;totalPaid+=pay;remaining-=pay}
+    // Apply interest
+    for(const d of dlist){if(d.balance<=0.01)continue;d.balance+=d.balance*((d.rate||0)/100/12)}
+    // Apply extra based on method
+    if(remaining>0.01){
+      const active=dlist.filter(d=>d.balance>0.01);
+      if(method==='avalanche') active.sort((a,b)=>(b.rate||0)-(a.rate||0));
+      else if(method==='snowball') active.sort((a,b)=>(a.balance||0)-(b.balance||0));
+      else if(method==='hybrid'){
+        // Hybrid: small debts first (under 20% of total remaining), then avalanche
+        const totalRem=active.reduce((s,d)=>s+d.balance,0);
+        const threshold=totalRem*0.15;
+        active.sort((a,b)=>{
+          const aSmall=a.balance<threshold?0:1,bSmall=b.balance<threshold?0:1;
+          if(aSmall!==bSmall)return aSmall-bSmall; // small debts first
+          return (b.rate||0)-(a.rate||0); // then avalanche
+        });
+      }
+      for(const d of active){if(remaining<=0.01)break;const pay=Math.min(remaining,d.balance);d.balance-=pay;totalPaid+=pay;remaining-=pay}
+    }
+  }
+  const finalBalance=dlist.reduce((s,d)=>s+Math.max(0,d.balance),0);
+  const totalInterest=totalPaid-initialTotal+finalBalance;
+  return {months:months>=maxMonths?-1:months,totalInterest:Math.max(0,totalInterest),totalPaid,initialTotal,finalBalance};
+}
 
 // ── Strategy ────────────────────────────────────
 function renderStrategy(){
+  // Update buttons
   document.querySelectorAll('.strategy-header button').forEach(b=>{
     b.classList.toggle('active',b.dataset.method===currentMethod);
-    b.onclick=()=>{currentMethod=b.dataset.method;renderStrategy()};
   });
 
   const desc=document.getElementById('strategyDesc');
-  desc.textContent=currentMethod==='avalanche'
-    ?'ชำระหนี้ดอกเบี้ยสูงสุดก่อน — ประหยัดดอกเบี้ยมากที่สุดในระยะยาว'
-    :'ชำระหนี้ยอดน้อยสุดก่อน — สร้างกำลังใจจากชัยชนะเล็กๆ';
+  const verdict=document.getElementById('strategyVerdict');
+  const descs={
+    avalanche:'จ่ายดอกเบี้ยสูงสุดก่อน — ประหยัดดอกเบี้ยมากที่สุด 💰',
+    snowball:'จ่ายยอดน้อยสุดก่อน — กำจัดหนี้ไว สร้างกำลังใจ 💪',
+    hybrid:'ยอดน้อยก่อน (<15% ของหนี้รวม) แล้วเปลี่ยนเป็นดอกสูง — ได้ทั้งกำลังใจและประหยัด ⚡'
+  };
+  desc.textContent=descs[currentMethod]||descs.avalanche;
 
   if(debts.length===0){
     document.getElementById('priorityList').innerHTML='';
     document.getElementById('strategyEmpty').classList.remove('hidden');
+    document.getElementById('comparisonSection').classList.add('hidden');
+    verdict.textContent='';
     return;
   }
   document.getElementById('strategyEmpty').classList.add('hidden');
 
-  const sorted=[...debts].sort((a,b)=>{
-    if(currentMethod==='avalanche')return (b.rate||0)-(a.rate||0);
-    return (a.balance||0)-(b.balance||0);
-  });
+  // Sort debts by selected method
+  const sorted=[...debts].map(d=>({...d}));
+  if(currentMethod==='avalanche') sorted.sort((a,b)=>(b.rate||0)-(a.rate||0));
+  else if(currentMethod==='snowball') sorted.sort((a,b)=>(a.balance||0)-(b.balance||0));
+  else if(currentMethod==='hybrid'){
+    const totalRem=sorted.reduce((s,d)=>s+(d.balance||0),0);
+    const threshold=totalRem*0.15;
+    sorted.sort((a,b)=>{const aS=(a.balance||0)<threshold?0:1,bS=(b.balance||0)<threshold?0:1;if(aS!==bS)return aS-bS;return(b.rate||0)-(a.rate||0)});
+  }
 
   document.getElementById('priorityList').innerHTML=sorted.map((d,i)=>{
     const cls=i===0?'r1':i===1?'r2':i===2?'r3':'rn';
-    const extra=currentMethod==='avalanche'?`ดอกเบี้ย ${pct(d.rate)}`:`ยอด ${fmt(d.balance)}`;
-    return `
-    <div class="priority-item">
-      <div class="priority-rank ${cls}">${i+1}</div>
-      <div class="priority-info">
-        <div class="pn">${typeIcon(d.type)} ${esc(d.name)}</div>
-        <div class="pd">${typeName(d.type)} · จ่ายขั้นต่ำ ${fmt(d.minPayment)}</div>
-      </div>
-      <div class="priority-extra">${extra}</div>
-    </div>`;
+    const extra=currentMethod==='avalanche'?`ดอก ${pct(d.rate)}`:currentMethod==='snowball'?`ยอด ${fmt(d.balance)}`:`${(d.balance||0)<(sorted.reduce((s,x)=>s+(x.balance||0),0)*0.15)?'🎯 เคลียร์ก่อน':'ดอก '+pct(d.rate)}`;
+    return `<div class="priority-item"><div class="priority-rank ${cls}">${i+1}</div><div class="priority-info"><div class="pn">${typeIcon(d.type)} ${esc(d.name)}</div><div class="pd">${typeName(d.type)} · จ่ายขั้นต่ำ ${fmt(d.minPayment)}</div></div><div class="priority-extra">${extra}</div></div>`;
   }).join('');
+
+  // Comparison of all 3 methods
+  const comparison=document.getElementById('comparisonSection');
+  if(debts.length>=2){
+    comparison.classList.remove('hidden');
+    const minPay=debts.reduce((s,d)=>s+(d.minPayment||0),0);
+    const extra=minPay*0.1; // 10% extra for comparison
+    const results={avalanche:simulate('avalanche',extra),snowball:simulate('snowball',extra),hybrid:simulate('hybrid',extra)};
+    const names={avalanche:'🏔️ ถล่มทลาย',snowball:'☃️ ก้อนหิมะ',hybrid:'⚡ ผสมผสาน'};
+    const best={months:Infinity,interest:Infinity};
+    for(const[m,r]of Object.entries(results)){if(r.months>0&&r.months<best.months)best.months=r.months;if(r.totalInterest<best.interest)best.interest=r.totalInterest}
+
+    // Highlight best strategy
+    let bestMethod='hybrid';
+    if(results.avalanche.totalInterest<=results.hybrid.totalInterest&&results.avalanche.totalInterest<=results.snowball.totalInterest)bestMethod='avalanche';
+    if(results.snowball.months<=results.hybrid.months&&results.snowball.totalInterest<=results.avalanche.totalInterest*1.05)bestMethod='snowball';
+    verdict.innerHTML=`✅ <strong>แนะนำ: ${names[bestMethod]}</strong>`;
+
+    document.getElementById('comparisonGrid').innerHTML=Object.entries(results).map(([m,r])=>{
+      const isBest=m===bestMethod;
+      return `<div class="compare-card glass${isBest?' best':''}">
+        ${isBest?'<div class="badge">👍 แนะนำ</div>':''}
+        <div class="method-icon">${m==='avalanche'?'🏔️':m==='snowball'?'☃️':'⚡'}</div>
+        <div class="method-name">${names[m]}</div>
+        <div class="big-num" style="color:${isBest?'var(--success)':'var(--text)'}">${r.months>0?monthStr(r.months):'>50 ปี'}</div>
+        <div class="sub">ระยะเวลาชำระ</div>
+        <div style="margin-top:6px;font-size:0.85rem;font-weight:600;color:var(--danger)">ดอกเบี้ย ${fmt(r.totalInterest)}</div>
+        <div class="sub">รวมดอกเบี้ยจ่าย</div>
+      </div>`;
+    }).join('');
+  } else {
+    comparison.classList.add('hidden');
+    verdict.textContent='';
+  }
 }
 
 // ── Simulator ───────────────────────────────────
@@ -530,66 +541,64 @@ function runSimulation(){
   if(debts.length===0){toast('เพิ่มหนี้อย่างน้อย 1 รายการก่อนจำลอง','error');return}
   if(extra<=0){toast('ใส่จำนวนเงินที่มากกว่า 0','error');return}
 
-  const sim=document.getElementById('simResult');
-  const simEmpty=document.getElementById('simEmpty');
-  sim.classList.remove('hidden');
-  simEmpty.classList.add('hidden');
+  document.getElementById('simEmpty').classList.add('hidden');
+  const result=simulate(currentSimMethod,extra);
+  const totalMin=debts.reduce((s,d)=>s+(d.minPayment||0),0);
+  const names={avalanche:'🏔️ ถล่มทลาย',snowball:'☃️ ก้อนหิมะ',hybrid:'⚡ ผสมผสาน'};
 
-  // Clone debts for simulation
+  document.getElementById('simResult').classList.remove('hidden');
+  document.getElementById('simMonths').textContent=result.months>0?monthStr(result.months):'เกิน 50 ปี';
+  document.getElementById('simDesc').textContent=`จ่ายรวม ${fmt(totalMin+extra)}/เดือน (ขั้นต่ำ ${fmt(totalMin)} + เพิ่ม ${fmt(extra)}) · ดอกเบี้ยรวม ${fmt(result.totalInterest)}`;
+
+  // Generate year-by-year table
   const dlist=debts.map(d=>({name:d.name,type:d.type,balance:d.balance,rate:d.rate,minPayment:d.minPayment||0}));
-
-  // Calculate total minimum payments
-  const totalMin=dlist.reduce((s,d)=>s+d.minPayment,0);
   const totalPayment=totalMin+extra;
-
-  // Simulate month by month using avalanche method
-  let months=0,maxMonths=600;
-  const records=[];
-  const initialTotal=dlist.reduce((s,d)=>s+d.balance,0);
-
-  while(dlist.some(d=>d.balance>0.01) && months<maxMonths){
-    months++;
-    // Pay minimums first
-    let remaining=totalPayment;
-    for(const d of dlist){
-      if(d.balance<=0.01)continue;
-      const pay=Math.min(d.minPayment,d.balance);
-      d.balance-=pay;remaining-=pay;
+  let m=0;const records=[];
+  const initTotal=dlist.reduce((s,d)=>s+d.balance,0);
+  while(dlist.some(d=>d.balance>0.01)&&m<Math.min(result.months>0?result.months:600,600)){
+    m++;let rem=totalPayment;
+    for(const d of dlist){if(d.balance<=0.01)continue;const pay=Math.min(d.minPayment,d.balance);d.balance-=pay;rem-=pay}
+    for(const d of dlist){if(d.balance<=0.01)continue;d.balance+=d.balance*((d.rate||0)/100/12)}
+    if(rem>0.01){
+      const active=dlist.filter(d=>d.balance>0.01);
+      if(currentSimMethod==='avalanche')active.sort((a,b)=>(b.rate||0)-(a.rate||0));
+      else if(currentSimMethod==='snowball')active.sort((a,b)=>(a.balance||0)-(b.balance||0));
+      else{const tr=active.reduce((s,d)=>s+d.balance,0);const th=tr*0.15;active.sort((a,b)=>{const aS=a.balance<th?0:1,bS=b.balance<th?0:1;if(aS!==bS)return aS-bS;return(b.rate||0)-(a.rate||0)})}
+      for(const d of active){if(rem<=0.01)break;const pay=Math.min(rem,d.balance);d.balance-=pay;rem-=pay}
     }
-    // Apply interest
-    for(const d of dlist){
-      if(d.balance<=0.01)continue;
-      d.balance+=d.balance*((d.rate||0)/100/12);
-    }
-    // Apply extra to highest interest debt
-    if(remaining>0.01){
-      const sorted=dlist.filter(d=>d.balance>0.01).sort((a,b)=>(b.rate||0)-(a.rate||0));
-      for(const d of sorted){
-        if(remaining<=0.01)break;
-        const pay=Math.min(remaining,d.balance);
-        d.balance-=pay;remaining-=pay;
-      }
-    }
-    // Record every 12 months for table
-    if(months%12===0||months===1){
-      const rem=dlist.reduce((s,d)=>s+Math.max(0,d.balance),0);
-      records.push({month:months,remaining:rem,paid:initialTotal-rem});
+    if(m%12===0||m===1){
+      const rem2=dlist.reduce((s,d)=>s+Math.max(0,d.balance),0);
+      records.push({month:m,remaining:rem2,paid:initTotal-rem2});
     }
   }
 
-  const years=Math.floor(months/12);
-  const remMonths=months%12;
-  const timeStr=months>=maxMonths?'เกิน 50 ปี':(years>0?`${years} ปี ${remMonths} เดือน`:`${months} เดือน`);
-
-  document.getElementById('simMonths').textContent=timeStr;
-  document.getElementById('simDesc').textContent=`จ่ายรวม ${fmt(totalPayment)}/เดือน (ขั้นต่ำ ${fmt(totalMin)} + เพิ่ม ${fmt(extra)}) · ${currentMethod==='avalanche'?'วิธีถล่มทลาย':'วิธีก้อนหิมะ'}`;
-
   document.getElementById('simTable').innerHTML=`
     <thead><tr><th>เดือนที่</th><th>หนี้คงเหลือ</th><th>ชำระแล้ว</th></tr></thead>
-    <tbody>${records.slice(0,12).map(r=>`
-      <tr><td>${r.month}</td><td>${fmt(r.remaining)}</td><td>${fmt(r.paid)}</td></tr>
-    `).join('')}</tbody>
-  `;
+    <tbody>${records.slice(0,10).map(r=>`<tr><td>${r.month}</td><td>${fmt(r.remaining)}</td><td>${fmt(r.paid)}</td></tr>`).join('')}</tbody>`;
+
+  // Full comparison
+  if(debts.length>=2){
+    const cmp=document.getElementById('simCompareSection');
+    cmp.classList.remove('hidden');
+    const cr={avalanche:simulate('avalanche',extra),snowball:simulate('snowball',extra),hybrid:simulate('hybrid',extra)};
+    let bestM='hybrid';
+    const seq=['avalanche','snowball','hybrid'];
+    if(cr.avalanche.totalInterest<cr.snowball.totalInterest&&cr.avalanche.totalInterest<cr.hybrid.totalInterest)bestM='avalanche';
+    if(cr.snowball.months>0&&cr.snowball.months<=(cr.hybrid.months>0?cr.hybrid.months:999)&&cr.snowball.totalInterest<=cr.avalanche.totalInterest*1.05)bestM='snowball';
+
+    document.getElementById('simCompareGrid').innerHTML=seq.map(m=>{
+      const r=cr[m],isBest=m===bestM;
+      return `<div class="compare-card glass${isBest?' best':''}">
+        ${isBest?'<div class="badge">👍 แนะนำ</div>':''}
+        <div class="method-icon">${m==='avalanche'?'🏔️':m==='snowball'?'☃️':'⚡'}</div>
+        <div class="method-name">${names[m]}</div>
+        <div class="big-num" style="color:${isBest?'var(--success)':'var(--text)'}">${r.months>0?monthStr(r.months):'>50 ปี'}</div>
+        <div class="sub">ระยะเวลา</div>
+        <div style="margin-top:6px;font-size:0.85rem;font-weight:600;color:var(--danger)">ดอก ${fmt(r.totalInterest)}</div>
+        <div class="sub">ดอกเบี้ยรวม</div>
+      </div>`;
+    }).join('');
+  }
 }
 
 // ── Modal ───────────────────────────────────────
@@ -598,105 +607,34 @@ function showModal(id=null){
   document.getElementById('modalOverlay').classList.remove('hidden');
   document.getElementById('deleteDebtBtn').classList.toggle('hidden',!id);
   document.getElementById('modalTitle').textContent=id?'แก้ไขหนี้':'เพิ่มหนี้ใหม่';
-
-  if(id){
-    const d=debts.find(x=>x.id===id);
-    if(d){
-      document.getElementById('debtName').value=d.name||'';
-      document.getElementById('debtType').value=d.type||'credit';
-      document.getElementById('debtBalance').value=d.balance||'';
-      document.getElementById('debtRate').value=d.rate||'';
-      document.getElementById('debtMinPayment').value=d.minPayment||'';
-      document.getElementById('debtDueDay').value=d.dueDay||'';
-      document.getElementById('debtOriginal').value=d.original||'';
-      document.getElementById('debtId').value=d.id;
-    }
-  }else{
-    document.getElementById('debtName').value='';
-    document.getElementById('debtBalance').value='';
-    document.getElementById('debtRate').value='';
-    document.getElementById('debtMinPayment').value='';
-    document.getElementById('debtDueDay').value='';
-    document.getElementById('debtOriginal').value='';
-    document.getElementById('debtId').value='';
-  }
+  if(id){const d=debts.find(x=>x.id===id);if(d){document.getElementById('debtName').value=d.name||'';document.getElementById('debtType').value=d.type||'credit';document.getElementById('debtBalance').value=d.balance||'';document.getElementById('debtRate').value=d.rate||'';document.getElementById('debtMinPayment').value=d.minPayment||'';document.getElementById('debtDueDay').value=d.dueDay||'';document.getElementById('debtOriginal').value=d.original||'';document.getElementById('debtId').value=d.id}}
+  else{document.getElementById('debtName').value='';document.getElementById('debtBalance').value='';document.getElementById('debtRate').value='';document.getElementById('debtMinPayment').value='';document.getElementById('debtDueDay').value='';document.getElementById('debtOriginal').value='';document.getElementById('debtId').value=''}
   document.getElementById('debtName').focus();
 }
 function hideModal(){document.getElementById('modalOverlay').classList.add('hidden');editingId=null}
 async function saveDebt(){
   const name=document.getElementById('debtName').value.trim();
   const balance=parseFloat(document.getElementById('debtBalance').value)||0;
-  const rate=parseFloat(document.getElementById('debtRate').value)||0;
-  const minPayment=parseFloat(document.getElementById('debtMinPayment').value)||0;
-  const dueDay=parseInt(document.getElementById('debtDueDay').value)||0;
-  const original=parseFloat(document.getElementById('debtOriginal').value)||0;
-
   if(!name)return toast('กรุณากรอกชื่อหนี้','error');
   if(balance<=0)return toast('กรุณากรอกยอดหนี้คงเหลือ','error');
-
-  const debt={
-    name,balance,rate,minPayment,dueDay,
-    type:document.getElementById('debtType').value,
-    original:original||balance,
-    updatedAt:new Date().toISOString()
-  };
-
-  if(editingId){
-    await updateDebt(editingId,debt);
-    toast('อัปเดตหนี้เรียบร้อย','success');
-  }else{
-    await addDebt(debt);
-    toast('เพิ่มหนี้เรียบร้อย','success');
-  }
-  hideModal();
-  debts=await getDebts();
-  renderAll();
+  const debt={name,balance,rate:parseFloat(document.getElementById('debtRate').value)||0,minPayment:parseFloat(document.getElementById('debtMinPayment').value)||0,dueDay:parseInt(document.getElementById('debtDueDay').value)||0,type:document.getElementById('debtType').value,original:parseFloat(document.getElementById('debtOriginal').value)||balance,updatedAt:new Date().toISOString()};
+  if(editingId)await updateDebt(editingId,debt);else await addDebt(debt);
+  toast(editingId?'อัปเดตเรียบร้อย':'เพิ่มหนี้เรียบร้อย','success');
+  hideModal();debts=await getDebts();renderAll();
 }
 function editDebt(id){showModal(id)}
-async function confirmDelete(id,name){
-  if(confirm(`ลบ "${name}" ใช่หรือไม่?`)){
-    await removeDebt(id);
-    debts=await getDebts();
-    renderAll();
-    toast('ลบหนี้เรียบร้อย','success');
-  }
-}
-async function deleteDebt(){
-  if(editingId){
-    await removeDebt(editingId);
-    hideModal();
-    debts=await getDebts();
-    renderAll();
-    toast('ลบหนี้เรียบร้อย','success');
-  }
-}
+async function confirmDelete(id,name){if(confirm(`ลบ "${name}" ใช่หรือไม่?`)){await removeDebt(id);debts=await getDebts();renderAll();toast('ลบหนี้เรียบร้อย','success')}}
+async function deleteDebt(){if(editingId){await removeDebt(editingId);hideModal();debts=await getDebts();renderAll();toast('ลบหนี้เรียบร้อย','success')}}
 
 // ── Toast ───────────────────────────────────────
-function toast(msg,type='success'){
-  const c=document.getElementById('toastContainer');
-  const e=document.createElement('div');
-  e.className='toast '+type;e.textContent=msg;
-  c.appendChild(e);
-  setTimeout(()=>e.remove(),2500);
-}
+function toast(msg,type='success'){const c=document.getElementById('toastContainer');const e=document.createElement('div');e.className='toast '+type;e.textContent=msg;c.appendChild(e);setTimeout(()=>e.remove(),2500)}
 
-// ── Keyboard shortcuts ──────────────────────────
-document.addEventListener('keydown',e=>{
-  if(e.key==='Escape')hideModal();
-  if((e.ctrlKey||e.metaKey)&&e.key==='k'){
-    e.preventDefault();
-    document.getElementById('extraPayment')?.focus();
-  }
-});
+// ── Keyboard ────────────────────────────────────
+document.addEventListener('keydown',e=>{if(e.key==='Escape')hideModal();if((e.ctrlKey||e.metaKey)&&e.key==='k'){e.preventDefault();document.getElementById('extraPayment')?.focus()}});
 
-// ── Register Service Worker ─────────────────────
+// ── Service Worker ──────────────────────────────
 if('serviceWorker' in navigator){
-  const swCode=`
-const CACHE='debt-manager-v1';
-self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['./','./index.html'])).then(()=>self.skipWaiting()))});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
-self.addEventListener('fetch',e=>{e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).then(resp=>{const clone=resp.clone();caches.open(CACHE).then(c=>c.put(e.request,clone));return resp})).catch(()=>caches.match('./index.html')))});
-`;
+  const swCode=`const CACHE='debt-manager-v2';self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['./','./index.html'])).then(()=>self.skipWaiting()))});self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});self.addEventListener('fetch',e=>{e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).then(resp=>{const clone=resp.clone();caches.open(CACHE).then(c=>c.put(e.request,clone));return resp})).catch(()=>caches.match('./index.html')))});`;
   const blob=new Blob([swCode],{type:'application/javascript'});
   navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(()=>{});
 }
