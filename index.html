@@ -495,7 +495,7 @@ function renderDashboard(){
           (accrued>0?'<div class="rate" style="color:var(--danger)">'+accruedBadge+'</div>':'<div class="rate">'+dueDateStr+'</div>')+
         '</div>'+
         applyBtn+
-        (d.type!=='paylater'&&d.type!=='other'?'<button class="calc-btn" onclick="event.stopPropagation();quickCalcRate('+d.id+')" title="คำนวณดอกเบี้ย">🔍</button>':'')+
+        (d.type!=='other'?'<button class="calc-btn" onclick="event.stopPropagation();quickCalcRate('+d.id+')" title="คำนวณดอกเบี้ย">🔍</button>':'')+
         '<button class="delete-btn" onclick="event.stopPropagation();confirmDelete('+d.id+',\''+esc(d.name)+'\')">🗑️</button></div>';
     }).join('');
   }
@@ -772,7 +772,7 @@ function showModal(id=null){
   document.getElementById('modalOverlay').classList.remove('hidden');
   document.getElementById('deleteDebtBtn').classList.toggle('hidden',!id);
   document.getElementById('modalTitle').textContent=id?'แก้ไขหนี้':'เพิ่มหนี้ใหม่';
-  const instTypes=['home','car','personal','student'];
+  const instTypes=['home','car','personal','student','paylater'];
   if(id){const d=debts.find(x=>x.id===id);if(d){document.getElementById('debtName').value=d.name||'';document.getElementById('debtType').value=d.type||'credit';document.getElementById('debtBalance').value=d.balance||'';document.getElementById('debtRate').value=d.rate||'';document.getElementById('debtRatePeriod').value=d.ratePeriod||'annual';document.getElementById('debtMinPayment').value=d.minPayment||'';document.getElementById('debtDueDay').value=d.dueDay||'';document.getElementById('debtOriginal').value=d.original||'';document.getElementById('debtInstallments').value=d.installments||'';document.getElementById('debtLateFee').value=d.lateFee||'';document.getElementById('debtId').value=d.id;
     const isIns=instTypes.includes(d.type),isPl=d.type==='paylater';
     document.getElementById('installmentsRow').style.display=(isIns||isPl)?'grid':'none';
@@ -803,7 +803,7 @@ async function deleteDebt(){if(editingId){await removeDebt(editingId);hideModal(
 async function quickCalcRate(id){
   const d=debts.find(x=>x.id===id);
   if(!d)return;
-  const instTypes=['home','car','personal','student'];
+  const instTypes=['home','car','personal','student','paylater'];
   // For installment loans: reverse-calculate IRR from payment
   if(instTypes.includes(d.type)&&d.installments&&d.minPayment){
     const bal=d.balance+calcAccruedInterest(d);
@@ -899,16 +899,14 @@ self.addEventListener('message',e=>{if(e.data==='skipWaiting')self.skipWaiting()
 init();
 
 // Type change → toggle fields based on loan type
-const installmentTypes=['home','car','personal','student'];
+const installmentTypes=['home','car','personal','student','paylater'];
 document.getElementById('debtType').addEventListener('change',function(){
   const t=this.value;
   const isInstallment=installmentTypes.includes(t);
-  const isPayLater=t==='paylater';
-  const isRevolving=t==='credit'||t==='nano';
-  document.getElementById('installmentsRow').style.display=(isInstallment||isPayLater)?'grid':'none';
+  document.getElementById('installmentsRow').style.display=isInstallment?'grid':'none';
   document.getElementById('autoCalcRow').style.display=isInstallment?'grid':'none';
-  document.getElementById('penaltyRow').style.display='grid'; // Show for all types
-  document.getElementById('installmentsLabel').textContent=isPayLater?'จำนวนงวดที่เหลือ':'จำนวนงวดที่เหลือ (เดือน)';
+  document.getElementById('penaltyRow').style.display='grid';
+  document.getElementById('installmentsLabel').textContent=t==='paylater'?'จำนวนงวด':'จำนวนงวดที่เหลือ (เดือน)';
   // Auto-set rate period + interest rate + min payment defaults per type
   const defaults={
     credit:{rp:'annual',rate:'16',minPct:0.10,penalty:'20',collect:'200'},
@@ -917,7 +915,7 @@ document.getElementById('debtType').addEventListener('change',function(){
     personal:{rp:'annual',rate:'18',penalty:'25',collect:'200'},
     student:{rp:'annual',rate:'1',penalty:'7.5',collect:'100'},
     nano:{rp:'daily',rate:'1.5',penalty:'36',collect:'300'},
-    paylater:{rp:'annual',rate:'0',penalty:'0',collect:'150'},
+    paylater:{rp:'annual',rate:'',penalty:'0',collect:'150'},
     other:{rp:'annual',rate:'',penalty:'',collect:''}
   };
   const d=defaults[t]||defaults.other;
