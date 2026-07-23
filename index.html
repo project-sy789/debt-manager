@@ -495,7 +495,7 @@ function renderDashboard(){
           (accrued>0?'<div class="rate" style="color:var(--danger)">'+accruedBadge+'</div>':'<div class="rate">'+dueDateStr+'</div>')+
         '</div>'+
         applyBtn+
-        (instTypes.includes(d.type)&&d.installments?'<button class="calc-btn" onclick="event.stopPropagation();quickCalcRate('+d.id+')" title="คำนวณดอกเบี้ย">🔍</button>':'')+
+        (d.type!=='paylater'&&d.type!=='other'?'<button class="calc-btn" onclick="event.stopPropagation();quickCalcRate('+d.id+')" title="คำนวณดอกเบี้ย">🔍</button>':'')+
         '<button class="delete-btn" onclick="event.stopPropagation();confirmDelete('+d.id+',\''+esc(d.name)+'\')">🗑️</button></div>';
     }).join('');
   }
@@ -802,20 +802,40 @@ async function deleteDebt(){if(editingId){await removeDebt(editingId);hideModal(
 // ── Quick recalc from dashboard ────────────────
 async function quickCalcRate(id){
   const d=debts.find(x=>x.id===id);
-  if(!d||!d.installments||!d.minPayment)return;
-  const bal=d.balance+calcAccruedInterest(d);
-  const pmt=d.minPayment,n=d.installments;
-  if(pmt*n<=bal){toast('ข้อมูลไม่พอคำนวณ — ค่างวด×งวดต้อง > ยอดหนี้','error');return}
-  let r=0.01;
-  for(let i=0;i<50;i++){
-    const a=Math.pow(1+r,n),f=pmt-bal*r*a/(a-1),df=-bal*(a/(a-1)-r*n*a/Math.pow(a-1,2));
-    if(Math.abs(df)<1e-12)break;const dr=f/df;r-=dr;if(Math.abs(dr)<1e-8)break;
+  if(!d)return;
+  const instTypes=['home','car','personal','student'];
+  // For installment loans: reverse-calculate IRR from payment
+  if(instTypes.includes(d.type)&&d.installments&&d.minPayment){
+    const bal=d.balance+calcAccruedInterest(d);
+    const pmt=d.minPayment,n=d.installments;
+    if(pmt*n<=bal){toast('ค่างวด×งวดต้อง > ยอดหนี้','error');return}
+    let r=0.01;
+    for(let i=0;i<50;i++){
+      const a=Math.pow(1+r,n),f=pmt-bal*r*a/(a-1),df=-bal*(a/(a-1)-r*n*a/Math.pow(a-1,2));
+      if(Math.abs(df)<1e-12)break;const dr=f/df;r-=dr;if(Math.abs(dr)<1e-8)break;
+    }
+    if(r<=0||r>0.5){toast('คำนวณไม่สำเร็จ','error');return}
+    const annualRate=(Math.pow(1+r,12)-1)*100;
+    await updateDebt(id,{...d,rate:parseFloat(annualRate.toFixed(2)),ratePeriod:'annual',updatedAt:new Date().toISOString()});
+    debts=await getDebts();renderAll();
+    toast('IRR: '+annualRate.toFixed(2)+'% ต่อปี','success');
+    return;
   }
-  if(r<=0||r>0.5){toast('คำนวณไม่สำเร็จ','error');return}
-  const annualRate=(Math.pow(1+r,12)-1)*100;
-  await updateDebt(id,{...d,rate:parseFloat(annualRate.toFixed(2)),ratePeriod:'annual',updatedAt:new Date().toISOString()});
+  // For revolving / nano: convert current rate to annual equivalent
+  const p=d.ratePeriod||'annual';
+  const rv=d.rate||0;
+  let annual=rv;
+  if(p==='monthly')annual=rv*12;
+  else if(p==='daily')annual=(Math.pow(1+rv/100,365)-1)*100;
+  // Also calculate the other way
+  let monthly=annual/12;
+  let daily=(Math.pow(1+annual/100,1/365)-1)*100;
+  await updateDebt(id,{...d,ratePeriod:'annual',rate:parseFloat(annual.toFixed(2)),updatedAt:new Date().toISOString()});
   debts=await getDebts();renderAll();
-  toast('อัปเดตดอกเบี้ยเป็น '+annualRate.toFixed(2)+'% ต่อปี','success');
+  let msg='แปลงเป็น '+annual.toFixed(2)+'% ต่อปี';
+  if(p==='daily')msg='ดอก '+rv+'%/วัน = '+annual.toFixed(2)+'%/ปี (effective)';
+  else if(p==='monthly')msg='ดอก '+rv+'%/เดือน = '+annual.toFixed(2)+'%/ปี';
+  toast(msg,'success');
 }
 
 // ── Toast ───────────────────────────────────────
