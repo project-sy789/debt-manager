@@ -304,14 +304,19 @@ nav.tabs button:hover:not(.active){color:var(--text);background:rgba(255,255,255
         </select>
       </div>
       <div class="form-group">
-        <label>ขั้นต่ำต่อเดือน (บาท)</label>
+        <label>ค่างวดปกติ (บาท/เดือน)</label>
         <input type="number" id="debtMinPayment" placeholder="0" min="0">
+      </div>
+    </div>
+    <div class="form-row" id="lastPaymentRow" style="display:none">
+      <div class="form-group">
+        <label>งวดสุดท้าย (บาท) <small style="color:var(--muted)">— ถ้าไม่เท่ากับงวดปกติ</small></label>
+        <input type="number" id="debtLastPayment" placeholder="เท่ากับงวดปกติ" min="0">
       </div>
       <div class="form-group">
         <label>วันครบกำหนด (วันที่)</label>
         <input type="number" id="debtDueDay" placeholder="1-31" min="1" max="31">
       </div>
-    </div>
     <div class="form-row" id="installmentsRow" style="display:none">
       <div class="form-group">
         <label id="installmentsLabel">จำนวนงวดที่เหลือ</label>
@@ -478,7 +483,9 @@ function renderDashboard(){
       const paid2=d.original?Math.max(0,d.original-effectiveBal):0;
       const progress2=d.original?Math.min(100,(paid2/d.original)*100):0;
       let extraInfo='';
-      if(d.installments)extraInfo=' · '+d.installments+' งวด'+(d.lateFee?' · ค่าปรับ '+fmt(d.lateFee):'');
+      if(d.installments)extraInfo=' · '+d.installments+' งวด';
+      if(d.lastPayment&&d.lastPayment!==d.minPayment)extraInfo+=' · งวดสุดท้าย '+fmt(d.lastPayment);
+      if(d.lateFee)extraInfo+=' · ค่าปรับ '+fmt(d.lateFee);
       if(d.type==='nano')extraInfo+=' · ดอก'+(d.ratePeriod==='daily'?'รายวัน':d.ratePeriod==='monthly'?'รายเดือน':'รายปี');
       if(d.penaltyRate)extraInfo+=' · ผิดนัด '+d.penaltyRate+'%';
       const daysSinceUpdate=d.updatedAt?Math.floor((now-new Date(d.updatedAt))/(1000*60*60*24)):0;
@@ -538,9 +545,11 @@ function autoCalcPayment(){
   if(mr>0){
     const pmt=bal*mr*Math.pow(1+mr,installments)/(Math.pow(1+mr,installments)-1);
     document.getElementById('debtMinPayment').value=Math.round(pmt);
+    document.getElementById('debtLastPayment').value=Math.round(pmt);
     toast('ค่างวด '+fmt(Math.round(pmt))+'/เดือน','success');
   }else{
     document.getElementById('debtMinPayment').value=Math.round(bal/installments);
+    document.getElementById('debtLastPayment').value=Math.round(bal/installments);
     toast('ค่างวด (0%) '+fmt(Math.round(bal/installments))+'/เดือน','success');
   }
 }
@@ -773,15 +782,16 @@ function showModal(id=null){
   document.getElementById('deleteDebtBtn').classList.toggle('hidden',!id);
   document.getElementById('modalTitle').textContent=id?'แก้ไขหนี้':'เพิ่มหนี้ใหม่';
   const instTypes=['home','car','personal','student','paylater'];
-  if(id){const d=debts.find(x=>x.id===id);if(d){document.getElementById('debtName').value=d.name||'';document.getElementById('debtType').value=d.type||'credit';document.getElementById('debtBalance').value=d.balance||'';document.getElementById('debtRate').value=d.rate||'';document.getElementById('debtRatePeriod').value=d.ratePeriod||'annual';document.getElementById('debtMinPayment').value=d.minPayment||'';document.getElementById('debtDueDay').value=d.dueDay||'';document.getElementById('debtOriginal').value=d.original||'';document.getElementById('debtInstallments').value=d.installments||'';document.getElementById('debtLateFee').value=d.lateFee||'';document.getElementById('debtId').value=d.id;
+  if(id){const d=debts.find(x=>x.id===id);if(d){document.getElementById('debtName').value=d.name||'';document.getElementById('debtType').value=d.type||'credit';document.getElementById('debtBalance').value=d.balance||'';document.getElementById('debtRate').value=d.rate||'';document.getElementById('debtRatePeriod').value=d.ratePeriod||'annual';document.getElementById('debtMinPayment').value=d.minPayment||'';document.getElementById('debtDueDay').value=d.dueDay||'';document.getElementById('debtOriginal').value=d.original||'';document.getElementById('debtInstallments').value=d.installments||'';document.getElementById('debtLateFee').value=d.lateFee||'';document.getElementById('debtLastPayment').value=d.lastPayment||'';document.getElementById('debtId').value=d.id;
     const isIns=instTypes.includes(d.type),isPl=d.type==='paylater';
     document.getElementById('installmentsRow').style.display=(isIns||isPl)?'grid':'none';
+    document.getElementById('lastPaymentRow').style.display=isIns?'grid':'none';
     document.getElementById('autoCalcRow').style.display=isIns?'grid':'none';
     document.getElementById('penaltyRow').style.display='grid';
     document.getElementById('installmentsLabel').textContent=isPl?'จำนวนงวดที่เหลือ':'จำนวนงวดที่เหลือ (เดือน)';
     document.getElementById('debtPenaltyRate').value=d.penaltyRate||'';document.getElementById('debtCollectionFee').value=d.collectionFee||'';}}
-  else{document.getElementById('debtName').value='';document.getElementById('debtBalance').value='';document.getElementById('debtRate').value='';document.getElementById('debtRatePeriod').value='annual';document.getElementById('debtMinPayment').value='';document.getElementById('debtDueDay').value='';document.getElementById('debtOriginal').value='';document.getElementById('debtInstallments').value='';document.getElementById('debtLateFee').value='';document.getElementById('debtPenaltyRate').value='';document.getElementById('debtCollectionFee').value='';document.getElementById('debtId').value='';
-    document.getElementById('installmentsRow').style.display='none';document.getElementById('autoCalcRow').style.display='none';document.getElementById('penaltyRow').style.display='none'}
+  else{document.getElementById('debtName').value='';document.getElementById('debtBalance').value='';document.getElementById('debtRate').value='';document.getElementById('debtRatePeriod').value='annual';document.getElementById('debtMinPayment').value='';document.getElementById('debtDueDay').value='';document.getElementById('debtOriginal').value='';document.getElementById('debtInstallments').value='';document.getElementById('debtLateFee').value='';document.getElementById('debtLastPayment').value='';document.getElementById('debtPenaltyRate').value='';document.getElementById('debtCollectionFee').value='';document.getElementById('debtId').value='';
+    document.getElementById('installmentsRow').style.display='none';document.getElementById('lastPaymentRow').style.display='none';document.getElementById('autoCalcRow').style.display='none';document.getElementById('penaltyRow').style.display='none'}
   document.getElementById('debtName').focus();
 }
 function hideModal(){document.getElementById('modalOverlay').classList.add('hidden');editingId=null}
@@ -790,7 +800,7 @@ async function saveDebt(){
   const balance=parseFloat(document.getElementById('debtBalance').value)||0;
   if(!name)return toast('กรุณากรอกชื่อหนี้','error');
   if(balance<=0)return toast('กรุณากรอกยอดหนี้คงเหลือ','error');
-  const debt={name,balance,rate:parseFloat(document.getElementById('debtRate').value)||0,ratePeriod:document.getElementById('debtRatePeriod').value,minPayment:parseFloat(document.getElementById('debtMinPayment').value)||0,dueDay:parseInt(document.getElementById('debtDueDay').value)||0,type:document.getElementById('debtType').value,original:parseFloat(document.getElementById('debtOriginal').value)||balance,installments:parseInt(document.getElementById('debtInstallments').value)||0,lateFee:parseFloat(document.getElementById('debtLateFee').value)||0,penaltyRate:parseFloat(document.getElementById('debtPenaltyRate').value)||0,collectionFee:parseFloat(document.getElementById('debtCollectionFee').value)||0,updatedAt:new Date().toISOString()};
+  const debt={name,balance,rate:parseFloat(document.getElementById('debtRate').value)||0,ratePeriod:document.getElementById('debtRatePeriod').value,minPayment:parseFloat(document.getElementById('debtMinPayment').value)||0,dueDay:parseInt(document.getElementById('debtDueDay').value)||0,type:document.getElementById('debtType').value,original:parseFloat(document.getElementById('debtOriginal').value)||balance,installments:parseInt(document.getElementById('debtInstallments').value)||0,lateFee:parseFloat(document.getElementById('debtLateFee').value)||0,penaltyRate:parseFloat(document.getElementById('debtPenaltyRate').value)||0,collectionFee:parseFloat(document.getElementById('debtCollectionFee').value)||0,lastPayment:parseFloat(document.getElementById('debtLastPayment').value)||0,updatedAt:new Date().toISOString()};
   if(editingId)await updateDebt(editingId,debt);else await addDebt(debt);
   toast(editingId?'อัปเดตเรียบร้อย':'เพิ่มหนี้เรียบร้อย','success');
   hideModal();debts=await getDebts();renderAll();
@@ -807,12 +817,18 @@ async function quickCalcRate(id){
   // For installment loans: reverse-calculate IRR from payment
   if(instTypes.includes(d.type)&&d.installments&&d.minPayment){
     const bal=d.balance+calcAccruedInterest(d);
-    const pmt=d.minPayment,n=d.installments;
-    if(pmt*n<=bal){toast('ค่างวด×งวดต้อง > ยอดหนี้','error');return}
+    const pmt=d.minPayment,lastPmt=d.lastPayment||pmt,n=d.installments;
+    const totalPay=pmt*(n-1)+lastPmt;
+    if(totalPay<=bal){toast('ยอดชำระรวมต้อง > ยอดหนี้','error');return}
+    // Newton for uneven last payment: PV = pmt*[1-(1+r)^-(n-1)]/r + lastPmt*(1+r)^-n
     let r=0.01;
-    for(let i=0;i<50;i++){
-      const a=Math.pow(1+r,n),f=pmt-bal*r*a/(a-1),df=-bal*(a/(a-1)-r*n*a/Math.pow(a-1,2));
-      if(Math.abs(df)<1e-12)break;const dr=f/df;r-=dr;if(Math.abs(dr)<1e-8)break;
+    for(let i=0;i<80;i++){
+      const v=1/(1+r),vp=Math.pow(v,n-1),vl=Math.pow(v,n);
+      const pv=pmt*(1-vp)/r+lastPmt*vl;
+      const f=pv-bal;
+      const dpv=pmt*((n-1)*vp/(r*(1+r))-(1-vp)/(r*r))-lastPmt*n*vl/(1+r);
+      if(Math.abs(dpv)<1e-18)break;
+      const dr=f/dpv;r-=dr;if(Math.abs(dr)<1e-10)break;
     }
     if(r<=0||r>0.5){toast('คำนวณไม่สำเร็จ','error');return}
     const annualRate=(Math.pow(1+r,12)-1)*100;
@@ -904,6 +920,7 @@ document.getElementById('debtType').addEventListener('change',function(){
   const t=this.value;
   const isInstallment=installmentTypes.includes(t);
   document.getElementById('installmentsRow').style.display=isInstallment?'grid':'none';
+  document.getElementById('lastPaymentRow').style.display=isInstallment?'grid':'none';
   document.getElementById('autoCalcRow').style.display=isInstallment?'grid':'none';
   document.getElementById('penaltyRow').style.display='grid';
   document.getElementById('installmentsLabel').textContent=t==='paylater'?'จำนวนงวด':'จำนวนงวดที่เหลือ (เดือน)';
